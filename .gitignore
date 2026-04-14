@@ -1,0 +1,15 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+# Large local study PDFs (keep out of git)
+CCNP-ENT-ENCOR.pdf
+pdf2flashcard_output/
+.env
