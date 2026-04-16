@@ -12,6 +12,7 @@ MAX_CHAPTER_CHARS = 200_000
 
 
 def _strip_json_fence(text: str) -> str:
+    """Strip JSON fence from text."""
     t = text.strip()
     m = re.match(r"^```(?:json)?\s*\n?(.*?)\n?```\s*$", t, re.DOTALL | re.IGNORECASE)
     if m:
@@ -20,6 +21,7 @@ def _strip_json_fence(text: str) -> str:
 
 
 def _normalize_card(obj: Any) -> dict[str, Any] | None:
+    """Normalize a card object to a dictionary with front, back, and tags."""
     if not isinstance(obj, dict):
         return None
     front = obj.get("front")
@@ -39,6 +41,7 @@ def _normalize_card(obj: Any) -> dict[str, Any] | None:
 
 
 def dedupe_cards(cards: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Remove duplicate cards based on front and back content."""
     out: list[dict[str, Any]] = []
     seen: set[tuple[str, str]] = set()
     for c in cards:
@@ -59,6 +62,7 @@ def generate_flashcards(
     chapter_label: str,
     pdf_basename: str,
 ) -> list[dict[str, Any]]:
+    """Generate flashcards using the Anthropic API."""
     truncated = False
     if len(chapter_text) > MAX_CHAPTER_CHARS:
         chapter_text = (

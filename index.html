@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>pdf2flashcard — library</title>
+  <style>
+    :root {
+      font-family: system-ui, sans-serif;
+      background: #12141a;
+      color: #e8eaef;
+    }
+    body { margin: 0; min-height: 100vh; padding: 1.25rem; box-sizing: border-box; }
+    main { max-width: 720px; margin: 0 auto; }
+    h1 { font-size: 1.15rem; font-weight: 600; margin: 0 0 0.25rem 0; }
+    p.lead { margin: 0 0 1.25rem 0; opacity: 0.72; font-size: 0.9rem; line-height: 1.45; }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+      margin-bottom: 1.5rem;
+    }
+    @media (max-width: 560px) { .grid { grid-template-columns: 1fr; } }
+    .track {
+      display: block;
+      text-align: left;
+      padding: 1rem 1rem;
+      border-radius: 12px;
+      border: 1px solid #3d4659;
+      background: #1c2230;
+      color: #e8eaef;
+      text-decoration: none;
+      cursor: pointer;
+      font: inherit;
+      width: 100%;
+      box-sizing: border-box;
+    }
+    .track:hover:not(:disabled) { background: #232a3d; border-color: #4a5570; }
+    .track:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .track strong { display: block; font-size: 1rem; margin-bottom: 0.35rem; }
+    .track span { font-size: 0.8rem; opacity: 0.75; line-height: 1.35; }
+    .back {
+      background: transparent;
+      border: none;
+      color: #9aa3b5;
+      font-size: 0.85rem;
+      cursor: pointer;
+      padding: 0 0 0.75rem 0;
+      margin: 0;
+    }
+    .back:hover { color: #c5cad6; }
+    #view-cisco h2 { font-size: 1rem; margin: 0 0 0.75rem 0; font-weight: 600; }
+    ul.decks {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+    ul.decks li { margin: 0 0 0.5rem 0; }
+    ul.decks li.empty {
+      opacity: 0.75;
+      font-size: 0.9rem;
+      padding: 0.5rem 0;
+    }
+    a.deck-link {
+      display: block;
+      padding: 0.75rem 1rem;
+      border-radius: 10px;
+      border: 1px solid #3d4659;
+      background: #1c2230;
+      color: inherit;
+      text-decoration: none;
+    }
+    a.deck-link:hover { background: #232a3d; border-color: #4a5570; }
+    .deck-title { display: block; font-weight: 600; font-size: 0.95rem; margin-bottom: 0.2rem; }
+    .deck-sub { font-size: 0.8rem; opacity: 0.65; }
+    .when { display: block; font-size: 0.75rem; opacity: 0.5; margin-top: 0.35rem; }
+    [hidden] { display: none !important; }
+    footer { margin-top: 2rem; font-size: 0.75rem; opacity: 0.45; text-align: center; }
+  </style>
+</head>
+<body>
+  <main>
+    <div id="view-home">
+      <h1>Study library</h1>
+      <p class="lead">Choose a track, then open a chapter deck in your browser.</p>
+      <div class="grid">
+        <button type="button" class="track" id="open-cisco">
+          <strong>Cisco CCNP</strong>
+          <span>Flashcards from PDFs in <code>pdf2flashcard_output/</code> (latest run per chapter).</span>
+        </button>
+        <button type="button" class="track" id="open-juniper" disabled>
+          <strong>Juniper JNCIA</strong>
+          <span>Coming soon — slide-based decks not wired yet.</span>
+        </button>
+      </div>
+    </div>
+    <div id="view-cisco" hidden>
+      <button type="button" class="back" id="back-home">← Back</button>
+      <h2>Cisco CCNP decks</h2>
+      <ul class="decks">
+    <li><a class="deck-link" href="pdf2flashcard_output/CCNP-ENT-ENCOR_ch1_20260413_234115/deck.html"><span class="deck-title">CCNP-ENT-ENCOR — Chapter 1</span><span class="deck-sub">Chapter 1</span><span class="when">2026-04-13 23:42 UTC</span></a></li>
+    <li><a class="deck-link" href="pdf2flashcard_output/CCNP-ENT-ENCOR_ch2_20260414_001026/deck.html"><span class="deck-title">CCNP-ENT-ENCOR — Chapter 2</span><span class="deck-sub">Chapter 2</span><span class="when">2026-04-14 00:11 UTC</span></a></li>
+    <li><a class="deck-link" href="pdf2flashcard_output/CCNP-ENT-ENCOR_ch3_20260414_181708/deck.html"><span class="deck-title">CCNP-ENT-ENCOR — Chapter 3</span><span class="deck-sub">Chapter 3</span><span class="when">2026-04-14 18:18 UTC</span></a></li>
+    <li><a class="deck-link" href="pdf2flashcard_output/CCNP-ENT-ENCOR_ch4_20260415_094740/deck.html"><span class="deck-title">CCNP-ENT-ENCOR — Chapter 4</span><span class="deck-sub">Chapter 4</span><span class="when">2026-04-15 09:48 UTC</span></a></li>
+    <li><a class="deck-link" href="pdf2flashcard_output/CCNP-ENT-ENCOR_ch5_20260415_101704/deck.html"><span class="deck-title">CCNP-ENT-ENCOR — Chapter 5</span><span class="deck-sub">Chapter 5</span><span class="when">2026-04-15 10:18 UTC</span></a></li>
+    <li><a class="deck-link" href="pdf2flashcard_output/CCNP-ENT-ENCOR_ch6_20260415_170208/deck.html"><span class="deck-title">CCNP-ENT-ENCOR — Chapter 6</span><span class="deck-sub">Chapter 6</span><span class="when">2026-04-15 17:03 UTC</span></a></li>
+    <li><a class="deck-link" href="pdf2flashcard_output/CCNP-ENT-ENCOR_ch7_20260415_181316/deck.html"><span class="deck-title">CCNP-ENT-ENCOR — Chapter 7</span><span class="deck-sub">Chapter 7</span><span class="when">2026-04-15 18:14 UTC</span></a></li>
+    <li><a class="deck-link" href="pdf2flashcard_output/CCNP-ENT-ENCOR_ch8_20260415_181533/deck.html"><span class="deck-title">CCNP-ENT-ENCOR — Chapter 8</span><span class="deck-sub">Chapter 8</span><span class="when">2026-04-15 18:17 UTC</span></a></li>
+    <li><a class="deck-link" href="pdf2flashcard_output/CCNP-ENT-ENCOR_ch11_20260416_204617/deck.html"><span class="deck-title">CCNP-ENT-ENCOR — Chapter 11</span><span class="deck-sub">Chapter 11</span><span class="when">2026-04-16 20:47 UTC</span></a></li>
+      </ul>
+    </div>
+    <footer>pdf2flashcard — run <code>pdf2flashcard serve</code> to open this page over HTTP.</footer>
+  </main>
+  <script>
+(function () {
+  const home = document.getElementById("view-home");
+  const cisco = document.getElementById("view-cisco");
+  function applyHash() {
+    if (location.hash === "#cisco") {
+      home.hidden = true;
+      cisco.hidden = false;
+    } else {
+      cisco.hidden = true;
+      home.hidden = false;
+    }
+  }
+  document.getElementById("open-cisco").addEventListener("click", function () {
+    location.hash = "#cisco";
+  });
+  document.getElementById("back-home").addEventListener("click", function () {
+    location.hash = "";
+  });
+  window.addEventListener("hashchange", applyHash);
+  document.addEventListener("DOMContentLoaded", applyHash);
+})();
+  </script>
+</body>
+</html>

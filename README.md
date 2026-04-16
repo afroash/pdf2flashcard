@@ -44,6 +44,34 @@ Terminal review:
 uv run pdf2flashcard review --deck ./pdf2flashcard_output/.../deck.json
 ```
 
+Rebuild HTML from existing deck JSON (no new LLM calls):
+
+```bash
+# One deck
+uv run pdf2flashcard rebuild-html --deck ./pdf2flashcard_output/.../deck.json
+
+# Entire output tree (chapters 1-6, etc.)
+uv run pdf2flashcard rebuild-html --root ./pdf2flashcard_output
+```
+
+## Browser library (`index.html`)
+
+After each successful `generate`, the CLI refreshes **`index.html`** at the **current working directory** (same place as the default `./pdf2flashcard_output/` tree). It lists **Cisco** decks (everything under `pdf2flashcard_output/`), keeping only the **latest** `deck.json` per PDF + chapter (or per page span when chapter is absent).
+
+- Open `index.html` directly, or serve the project: `uv run pdf2flashcard serve` then visit http://127.0.0.1:8000/index.html (use `--host`, `--port`, `--directory` as needed).
+- Regenerate the index without running the LLM: `uv run pdf2flashcard build-index` (optional `--project` directory, default `.`).
+
+## Back-side formatting in HTML
+
+Card backs now render with Markdown + auto-formatting:
+
+- Numbered lines like `1.`, `2.` render as ordered lists.
+- Bullet lines like `- item` or `* item` render as unordered lists.
+- Fenced code blocks (triple backticks) render in code blocks.
+- Inline code in backticks renders as monospace inline code.
+- Command-like multi-line blocks (for example `show`, `ip`, `interface`, `switchport`, `router`) are auto-rendered as code blocks.
+- Regular prose remains paragraph text.
+
 ## Limits
 
 - Text must be extractable from the PDF (not image-only scans without OCR).

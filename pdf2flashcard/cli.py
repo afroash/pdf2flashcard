@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import argparse
+import functools
+import http.server
 import json
 import os
 import sys
@@ -12,10 +14,18 @@ from dotenv import load_dotenv
 from pdf2flashcard import __version__
 from pdf2flashcard.export_anki import write_apkg, write_tsv
 from pdf2flashcard.export_html import write_html_deck
+from pdf2flashcard.index_html import write_library_index
 from pdf2flashcard.key_topics import DEFAULT_KEY_TOPIC_PATTERN, extract_key_topic_excerpts
 from pdf2flashcard.llm_cards import DEFAULT_MODEL, generate_flashcards
 from pdf2flashcard.pdf_chapter import extract_chapter
 from pdf2flashcard.review import run_review
+
+
+def _refresh_library_index(project_root: Path) -> None:
+    try:
+        write_library_index(project_root)
+    except Exception as e:
+        print(f"Warning: could not refresh index.html: {e}", file=sys.stderr)
 
 
 def _parse_pages(s: str) -> tuple[int, int]:
@@ -111,7 +121,7 @@ def cmd_generate(args: argparse.Namespace) -> int:
 
     if not args.no_html:
         html_path = out_dir / "deck.html"
-        write_html_deck(html_path, deck)
+        write_html_deck(html_path, deck, library_index=Path.cwd() / "index.html")
         print(f"Wrote {html_path}")
 
     if not args.no_tsv:
@@ -128,6 +138,7 @@ def cmd_generate(args: argparse.Namespace) -> int:
             print(f"Failed to write .apkg: {e}", file=sys.stderr)
             return 1
 
+    _refresh_library_index(Path.cwd())
     return 0
 
 
@@ -140,6 +151,79 @@ def cmd_review(args: argparse.Namespace) -> int:
         run_review(deck_path)
     except (ValueError, json.JSONDecodeError) as e:
         print(str(e), file=sys.stderr)
+        return 1
+    return 0
+
+
+def cmd_rebuild_html(args: argparse.Namespace) -> int:
+    deck_paths: list[Path] = []
+    if args.deck:
+        deck = Path(args.deck).expanduser().resolve()
+        if not deck.is_file():
+            print(f"Deck not found: {deck}", file=sys.stderr)
+            return 1
+        deck_paths = [deck]
+    else:
+        root = Path(args.root).expanduser().resolve()
+        if not root.is_dir():
+            print(f"Root directory not found: {root}", file=sys.stderr)
+            return 1
+        deck_paths = sorted(root.rglob("deck.json"))
+        if not deck_paths:
+            print(f"No deck.json files found under {root}", file=sys.stderr)
+            return 1
+
+    success = 0
+    failed = 0
+    for deck_path in deck_paths:
+        try:
+            deck_data = json.loads(deck_path.read_text(encoding="utf-8"))
+            if not isinstance(deck_data, dict):
+                raise ValueError("Top-level JSON must be an object.")
+            html_path = deck_path.with_name("deck.html")
+            write_html_deck(html_path, deck_data, library_index=Path.cwd() / "index.html")
+            print(f"Wrote {html_path}")
+            success += 1
+        except Exception as e:
+            print(f"Failed {deck_path}: {e}", file=sys.stderr)
+            failed += 1
+    print(f"rebuild-html summary: processed={len(deck_paths)} success={success} failed={failed}", file=sys.stderr)
+    return 1 if failed else 0
+
+
+def cmd_build_index(args: argparse.Namespace) -> int:
+    root = Path(args.project).expanduser().resolve()
+    if not root.is_dir():
+        print(f"Project directory not found: {root}", file=sys.stderr)
+        return 1
+    try:
+        write_library_index(root)
+    except Exception as e:
+        print(str(e), file=sys.stderr)
+        return 1
+    print(f"Wrote {root / 'index.html'}", file=sys.stderr)
+    return 0
+
+
+def cmd_serve(args: argparse.Namespace) -> int:
+    root = Path(args.directory).expanduser().resolve()
+    if not root.is_dir():
+        print(f"Directory not found: {root}", file=sys.stderr)
+        return 1
+    host = str(args.host)
+    port = int(args.port)
+    handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(root))
+
+    try:
+        with http.server.ThreadingHTTPServer((host, port), handler) as httpd:
+            url = f"http://{host}:{port}/index.html"
+            print(f"Serving {root} — open {url}", file=sys.stderr)
+            try:
+                httpd.serve_forever()
+            except KeyboardInterrupt:
+                print("\nStopped.", file=sys.stderr)
+    except OSError as e:
+        print(f"Could not bind {host}:{port}: {e}", file=sys.stderr)
         return 1
     return 0
 
@@ -175,6 +259,34 @@ def build_parser() -> argparse.ArgumentParser:
     r = sub.add_parser("review", help="Terminal review loop from deck.json.")
     r.add_argument("--deck", required=True, help="Path to deck.json.")
     r.set_defaults(func=cmd_review)
+
+    rh = sub.add_parser("rebuild-html", help="Rebuild deck.html from existing deck.json files.")
+    rg = rh.add_mutually_exclusive_group(required=True)
+    rg.add_argument("--deck", default=None, help="Single deck.json to rebuild.")
+    rg.add_argument(
+        "--root",
+        default=None,
+        help="Directory to scan recursively for deck.json files (e.g. ./pdf2flashcard_output).",
+    )
+    rh.set_defaults(func=cmd_rebuild_html)
+
+    bi = sub.add_parser("build-index", help="Write index.html at project root from pdf2flashcard_output/.")
+    bi.add_argument(
+        "--project",
+        default=".",
+        help="Project root containing pdf2flashcard_output/ and index.html (default: current directory).",
+    )
+    bi.set_defaults(func=cmd_build_index)
+
+    sv = sub.add_parser("serve", help="HTTP server for the project (index + deck HTML).")
+    sv.add_argument(
+        "--directory",
+        default=".",
+        help="Directory to serve (default: current directory).",
+    )
+    sv.add_argument("--host", default="127.0.0.1", help="Bind address (default: 127.0.0.1).")
+    sv.add_argument("--port", type=int, default=8000, help="Port (default: 8000).")
+    sv.set_defaults(func=cmd_serve)
 
     return p
 
