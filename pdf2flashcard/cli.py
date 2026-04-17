@@ -18,6 +18,7 @@ from pdf2flashcard.index_html import write_library_index
 from pdf2flashcard.key_topics import DEFAULT_KEY_TOPIC_PATTERN, extract_key_topic_excerpts
 from pdf2flashcard.llm_cards import DEFAULT_MODEL, generate_flashcards
 from pdf2flashcard.pdf_chapter import extract_chapter
+from pdf2flashcard.pdf_figures import extract_chapter_figures
 from pdf2flashcard.review import run_review
 
 
@@ -38,11 +39,12 @@ def _parse_pages(s: str) -> tuple[int, int]:
     return a, b
 
 
-def _default_out_dir(pdf: Path, chapter: int | None) -> Path:
+def _default_out_dir(pdf: Path, chapter: int | None, track: str) -> Path:
     stem = pdf.stem.replace(" ", "_")[:80]
     ch = f"ch{chapter}" if chapter is not None else "pages"
     ts = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
-    return Path.cwd() / "pdf2flashcard_output" / f"{stem}_{ch}_{ts}"
+    root = "pdf2flashcard_jncia_output" if track == "jncia" else "pdf2flashcard_output"
+    return Path.cwd() / root / f"{stem}_{ch}_{ts}"
 
 
 def cmd_generate(args: argparse.Namespace) -> int:
@@ -69,20 +71,43 @@ def cmd_generate(args: argparse.Namespace) -> int:
         print(str(e), file=sys.stderr)
         return 1
 
-    pattern = args.key_topic_pattern or DEFAULT_KEY_TOPIC_PATTERN
-    key_excerpts = extract_key_topic_excerpts(span.text, pattern)
+    track = str(args.track)
+    if track == "jncia":
+        key_excerpts: list[str] = []
+        pattern = ""
+    else:
+        pattern = args.key_topic_pattern or DEFAULT_KEY_TOPIC_PATTERN
+        key_excerpts = extract_key_topic_excerpts(span.text, pattern)
 
-    out_dir = Path(args.out_dir).expanduser().resolve() if args.out_dir else _default_out_dir(pdf, chapter)
+    out_dir = Path(args.out_dir).expanduser().resolve() if args.out_dir else _default_out_dir(pdf, chapter, track)
     out_dir.mkdir(parents=True, exist_ok=True)
+
+    figure_assets = None
+    if track == "jncia":
+        fig_dir = out_dir / "figures"
+        figure_assets = extract_chapter_figures(
+            pdf,
+            span.start_page_1based,
+            span.end_page_1based,
+            fig_dir,
+        )
+        print(f"Extracted {len(figure_assets)} figure(s) into {fig_dir.name}/", file=sys.stderr)
 
     model = args.model or os.environ.get("ANTHROPIC_MODEL") or DEFAULT_MODEL
     ch_label = f"Chapter {chapter}" if chapter is not None else f"Pages {span.start_page_1based}-{span.end_page_1based}"
 
-    print(
-        f"Extracted {span.source}: {ch_label}, pages {span.start_page_1based}-{span.end_page_1based}, "
-        f"{len(span.text)} chars, {len(key_excerpts)} KEY TOPIC excerpt(s).",
-        file=sys.stderr,
-    )
+    if track == "jncia":
+        print(
+            f"Extracted {span.source}: {ch_label}, pages {span.start_page_1based}-{span.end_page_1based}, "
+            f"{len(span.text)} chars (JNCIA track: no KEY TOPIC extraction).",
+            file=sys.stderr,
+        )
+    else:
+        print(
+            f"Extracted {span.source}: {ch_label}, pages {span.start_page_1based}-{span.end_page_1based}, "
+            f"{len(span.text)} chars, {len(key_excerpts)} KEY TOPIC excerpt(s).",
+            file=sys.stderr,
+        )
     print(f"Calling Anthropic model {model!r}…", file=sys.stderr)
     try:
         cards = generate_flashcards(
@@ -92,26 +117,35 @@ def cmd_generate(args: argparse.Namespace) -> int:
             key_topic_excerpts=key_excerpts,
             chapter_label=ch_label,
             pdf_basename=pdf.name,
+            study_track=track,
+            figure_assets=figure_assets,
+            deck_dir=out_dir,
         )
     except Exception as e:
         print(f"LLM error: {e}", file=sys.stderr)
         return 1
 
     deck_title = f"{pdf.stem} — {ch_label}"
+    meta: dict = {
+        "deck_title": deck_title,
+        "track": track,
+        "pdf_path": str(pdf),
+        "chapter": chapter,
+        "pages": [span.start_page_1based, span.end_page_1based],
+        "chapter_detection": span.source,
+        "model": model,
+        "created_at": datetime.now(timezone.utc).isoformat(),
+        "key_topic_excerpt_count": len(key_excerpts),
+        "card_count": len(cards),
+    }
+    if track != "jncia":
+        meta["key_topic_pattern"] = pattern
+    if track == "jncia" and figure_assets is not None:
+        meta["figure_count"] = len(figure_assets)
+
     deck = {
         "version": 1,
-        "meta": {
-            "deck_title": deck_title,
-            "pdf_path": str(pdf),
-            "chapter": chapter,
-            "pages": [span.start_page_1based, span.end_page_1based],
-            "chapter_detection": span.source,
-            "model": model,
-            "created_at": datetime.now(timezone.utc).isoformat(),
-            "key_topic_pattern": pattern,
-            "key_topic_excerpt_count": len(key_excerpts),
-            "card_count": len(cards),
-        },
+        "meta": meta,
         "cards": cards,
     }
 
@@ -245,9 +279,16 @@ def build_parser() -> argparse.ArgumentParser:
         help="Override chapter detection: START-END inclusive (1-based PDF pages).",
     )
     g.add_argument(
+        "--track",
+        choices=("cisco", "jncia"),
+        default="cisco",
+        help='Study track: "cisco" (KEY TOPIC + CCNP prompt, ./pdf2flashcard_output/) or '
+        '"jncia" (Junos/JNCIA + figures, ./pdf2flashcard_jncia_output/).',
+    )
+    g.add_argument(
         "--key-topic-pattern",
         default=None,
-        help=f"Regex for KEY TOPIC markers (default: {DEFAULT_KEY_TOPIC_PATTERN!r}).",
+        help=f"Regex for KEY TOPIC markers (default: {DEFAULT_KEY_TOPIC_PATTERN!r}; ignored for --track jncia).",
     )
     g.add_argument("--out-dir", default=None, help="Output directory (default: ./pdf2flashcard_output/...).")
     g.add_argument("--model", default=None, help=f"Anthropic model id (default: env ANTHROPIC_MODEL or {DEFAULT_MODEL}).")
@@ -270,7 +311,10 @@ def build_parser() -> argparse.ArgumentParser:
     )
     rh.set_defaults(func=cmd_rebuild_html)
 
-    bi = sub.add_parser("build-index", help="Write index.html at project root from pdf2flashcard_output/.")
+    bi = sub.add_parser(
+        "build-index",
+        help="Write index.html at project root from pdf2flashcard_output/ and pdf2flashcard_jncia_output/.",
+    )
     bi.add_argument(
         "--project",
         default=".",

@@ -13,5 +13,6 @@ wheels/
 CCNP-ENT-ENCOR.pdf
 pdf2flashcard_output/
 .env
-JNCIA_studyguide.pdf
 junos-beginners-guide.pdf
+pdf2flashcard_jncia_output/
+JNCIA_studyguide.pdf

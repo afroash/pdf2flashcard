@@ -15,7 +15,11 @@ def write_tsv(path: Path, cards: list[dict[str, Any]]) -> None:
         w.writerow(["Front", "Back", "Tags"])
         for c in cards:
             tags = " ".join(c.get("tags") or [])
-            w.writerow([c["front"], c["back"], tags])
+            front = c["front"]
+            img = c.get("image")
+            if isinstance(img, str) and img.strip():
+                front = f"{front}\n[{img.strip()}]"
+            w.writerow([front, c["back"], tags])
 
 
 def write_apkg(
@@ -39,6 +43,10 @@ def write_apkg(
     )
     deck = genanki.Deck(deck_id, deck_name)
     for c in cards:
-        note = genanki.Note(model=model, fields=[c["front"], c["back"]])
+        front = c["front"]
+        img = c.get("image")
+        if isinstance(img, str) and img.strip():
+            front = f"{front}<br><small>{img.strip()}</small>"
+        note = genanki.Note(model=model, fields=[front, c["back"]])
         deck.add_note(note)
     genanki.Package(deck).write_to_file(str(path))

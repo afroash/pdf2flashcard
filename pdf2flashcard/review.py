@@ -26,6 +26,9 @@ def run_review(deck_path: Path) -> None:
     for idx, c in enumerate(cards, start=1):
         print(f"\n--- Card {idx}/{len(cards)} ---\n")
         print(c.get("front", "").strip())
+        img = c.get("image")
+        if isinstance(img, str) and img.strip():
+            print(f"(figure: {img.strip()})")
         line = input("\n[Enter] show back, or 'q' to quit: ").strip().lower()
         if line == "q":
             print("Stopped.")

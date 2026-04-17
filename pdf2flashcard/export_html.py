@@ -7,21 +7,29 @@ from pathlib import Path
 from typing import Any
 
 
+def _library_hash_from_deck(deck: dict[str, Any]) -> str:
+    meta = deck.get("meta")
+    if isinstance(meta, dict) and meta.get("track") == "jncia":
+        return "juniper"
+    return "cisco"
+
+
 def write_html_deck(path: Path, deck: dict[str, Any], *, library_index: Path | None = None) -> None:
     """Write a single-file HTML flip deck; deck must include meta + cards.
 
     If ``library_index`` is set, include a link back to that page (relative URL),
-    with ``#cisco`` so the library opens on the chapter list when supported.
+    with ``#cisco`` or ``#juniper`` from deck ``meta.track`` when present.
     """
     payload = json.dumps(deck, ensure_ascii=True)
     payload = payload.replace("</", "<\\/")
     page_title = (deck.get("meta") or {}).get("deck_title", "deck")
+    lib_hash = _library_hash_from_deck(deck)
 
     back_nav = ""
     if library_index is not None:
         try:
             rel = os.path.relpath(library_index.resolve(), start=path.parent.resolve())
-            href = f"{Path(rel).as_posix()}#cisco"
+            href = f"{Path(rel).as_posix()}#{lib_hash}"
             back_nav = (
                 f'<div class="top-nav"><a href="{escape(href, quote=True)}">'
                 f"← Chapter list</a></div>"
@@ -44,7 +52,7 @@ def write_html_deck(path: Path, deck: dict[str, Any], *, library_index: Path | N
     body {{ margin: 0; min-height: 100vh; display: flex; flex-direction: column; align-items: center;
       padding: 1rem; box-sizing: border-box; }}
     h1 {{ font-size: 1rem; font-weight: 600; opacity: 0.85; margin: 0 0 0.75rem; text-align: center; }}
-    .bar {{ width: min(640px, 100%); display: flex; justify-content: space-between; align-items: center;
+    .bar {{ width: min(720px, 100%); display: flex; justify-content: space-between; align-items: center;
       margin-bottom: 0.5rem; gap: 0.5rem; flex-wrap: wrap; }}
     button {{
       background: #2a3142; color: #e8eaef; border: 1px solid #3d4659; border-radius: 8px;
@@ -52,12 +60,22 @@ def write_html_deck(path: Path, deck: dict[str, Any], *, library_index: Path | N
     }}
     button:hover {{ background: #343d52; }}
     .card-wrap {{
-      width: min(640px, 100%); flex: 1; display: flex; align-items: center; justify-content: center;
-      perspective: 1200px; min-height: 280px;
+      width: min(720px, 100%); flex: 1 1 auto; display: flex; align-items: center; justify-content: center;
+      perspective: 1200px; min-height: min(300px, 36vh);
+    }}
+    .card-wrap.has-figure {{
+      min-height: clamp(380px, 82vh, 900px);
+      align-items: stretch;
     }}
     .card {{
-      width: 100%; min-height: 220px; position: relative; cursor: pointer;
+      width: 100%; min-height: min(240px, 32vh); position: relative; cursor: pointer;
       transform-style: preserve-3d; transition: transform 0.35s ease;
+      align-self: center;
+    }}
+    .card-wrap.has-figure .card {{
+      min-height: clamp(340px, 74vh, 820px);
+      align-self: stretch;
+      max-width: 720px;
     }}
     .card.flipped {{ transform: rotateY(180deg); }}
     .face {{
@@ -74,11 +92,35 @@ def write_html_deck(path: Path, deck: dict[str, Any], *, library_index: Path | N
     .back-content {{
       width: 100%;
       height: 100%;
-      max-height: 290px;
+      max-height: min(52vh, 520px);
       overflow-y: auto;
       text-align: left;
       line-height: 1.5;
       padding-right: 0.25rem;
+      box-sizing: border-box;
+    }}
+    .back-content.has-figure {{
+      max-height: min(72vh, 800px);
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }}
+    .back-figure {{
+      flex-shrink: 0;
+    }}
+    .back-figure img {{
+      display: block;
+      max-width: 100%;
+      height: auto;
+      max-height: min(38vh, 420px);
+      object-fit: contain;
+      border-radius: 8px;
+      border: 1px solid #3d4659;
+    }}
+    .back-content.has-figure .back-text {{
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
     }}
     .back-content p {{
       margin: 0 0 0.7rem 0;
@@ -118,7 +160,7 @@ def write_html_deck(path: Path, deck: dict[str, Any], *, library_index: Path | N
     .hint {{ font-size: 0.75rem; opacity: 0.55; margin-top: 1rem; text-align: center; }}
     .progress {{ font-size: 0.85rem; opacity: 0.7; }}
     .top-nav {{
-      width: min(640px, 100%);
+      width: min(720px, 100%);
       margin-bottom: 0.35rem;
     }}
     .top-nav a {{
@@ -140,7 +182,7 @@ def write_html_deck(path: Path, deck: dict[str, Any], *, library_index: Path | N
       <button type="button" id="next">Next</button>
     </div>
   </div>
-  <div class="card-wrap">
+  <div class="card-wrap" id="cardWrap">
     <div class="card" id="card" tabindex="0">
       <div class="face front" id="faceFront"></div>
       <div class="face back" id="faceBack"></div>
@@ -157,6 +199,7 @@ def write_html_deck(path: Path, deck: dict[str, Any], *, library_index: Path | N
   document.getElementById("title").textContent = meta.deck_title || "Flashcards";
   let i = 0;
   let flipped = false;
+  const cardWrap = document.getElementById("cardWrap");
   const card = document.getElementById("card");
   const faceFront = document.getElementById("faceFront");
   const faceBack = document.getElementById("faceBack");
@@ -188,8 +231,37 @@ def write_html_deck(path: Path, deck: dict[str, Any], *, library_index: Path | N
     return keywords.some((k) => lower.startsWith(k));
   }}
 
+  function normalizeInlineListMarkersInText(text) {{
+    const raw = String(text || "").replace(/\\r\\n/g, "\\n");
+    const lines = raw.split("\\n");
+    const out = [];
+    let inFence = false;
+    for (const line of lines) {{
+      if (/^\\s*```/.test(line)) {{
+        inFence = !inFence;
+        out.push(line);
+        continue;
+      }}
+      if (inFence) {{
+        out.push(line);
+        continue;
+      }}
+      const t = line.trim();
+      if (/^\\d+\\.\\s+/.test(t)) {{
+        const parts = line.replace(/\\s+(?=\\d+\\.\\s+)/g, "\\n").split("\\n");
+        for (let j = 0; j < parts.length; j++) out.push(parts[j]);
+      }} else if (/^[-*]\\s+/.test(t)) {{
+        const parts = line.replace(/\\s+(?=[-*]\\s+)/g, "\\n").split("\\n");
+        for (let j = 0; j < parts.length; j++) out.push(parts[j]);
+      }} else {{
+        out.push(line);
+      }}
+    }}
+    return out.join("\\n");
+  }}
+
   function renderTextAsHtml(text) {{
-    const source = String(text || "").replace(/\\r\\n/g, "\\n").trim();
+    const source = normalizeInlineListMarkersInText(String(text || "")).trim();
     if (!source) return "<p></p>";
 
     const lines = source.split("\\n");
@@ -255,8 +327,26 @@ def write_html_deck(path: Path, deck: dict[str, Any], *, library_index: Path | N
     return blocks.join("");
   }}
 
-  function renderBackContent(text) {{
-    return "<div class='back-content'>" + renderTextAsHtml(text) + "</div>";
+  function renderBackContent(text, image) {{
+    const body = renderTextAsHtml(text);
+    if (image && isSafeDeckImage(image)) {{
+      const fig =
+        '<div class="back-figure"><img src="' +
+        escapeHtml(image) +
+        '" alt="" loading="lazy"></div>';
+      return (
+        "<div class='back-content has-figure'>" +
+        fig +
+        "<div class='back-text'>" +
+        body +
+        "</div></div>"
+      );
+    }}
+    return "<div class='back-content'>" + body + "</div>";
+  }}
+
+  function isSafeDeckImage(src) {{
+    return typeof src === "string" && /^figures\\/fig_\\d{{3}}_p\\d+\\.png$/.test(src);
   }}
 
   function render() {{
@@ -264,10 +354,18 @@ def write_html_deck(path: Path, deck: dict[str, Any], *, library_index: Path | N
       faceFront.textContent = "No cards.";
       faceBack.textContent = "";
       progress.textContent = "";
+      cardWrap.classList.remove("has-figure");
       return;
     }}
-    faceFront.textContent = cards[i].front;
-    faceBack.innerHTML = renderBackContent(cards[i].back);
+    const c = cards[i];
+    const hasFig = !!(c.image && isSafeDeckImage(c.image));
+    if (hasFig) {{
+      cardWrap.classList.add("has-figure");
+    }} else {{
+      cardWrap.classList.remove("has-figure");
+    }}
+    faceFront.textContent = c.front;
+    faceBack.innerHTML = renderBackContent(c.back, c.image);
     progress.textContent = (i + 1) + " / " + cards.length;
     flipped = false;
     card.classList.remove("flipped");
@@ -277,6 +375,10 @@ def write_html_deck(path: Path, deck: dict[str, Any], *, library_index: Path | N
     if (!cards.length) return;
     flipped = !flipped;
     card.classList.toggle("flipped", flipped);
+    if (flipped) {{
+      const bc = faceBack.querySelector(".back-content");
+      if (bc) bc.scrollTop = 0;
+    }}
   }}
 
   function prev() {{

@@ -52,7 +52,8 @@
       margin: 0;
     }
     .back:hover { color: #c5cad6; }
-    #view-cisco h2 { font-size: 1rem; margin: 0 0 0.75rem 0; font-weight: 600; }
+    #view-cisco h2,
+    #view-juniper h2 { font-size: 1rem; margin: 0 0 0.75rem 0; font-weight: 600; }
     ul.decks {
       list-style: none;
       margin: 0;
@@ -91,14 +92,14 @@
           <strong>Cisco CCNP</strong>
           <span>Flashcards from PDFs in <code>pdf2flashcard_output/</code> (latest run per chapter).</span>
         </button>
-        <button type="button" class="track" id="open-juniper" disabled>
-          <strong>Juniper JNCIA</strong>
-          <span>Coming soon — slide-based decks not wired yet.</span>
+        <button type="button" class="track" id="open-juniper">
+          <strong>Juniper JNCIA (Junos)</strong>
+          <span>Decks from <code>junos-beginners-guide.pdf</code> under <code>pdf2flashcard_jncia_output/</code>.</span>
         </button>
       </div>
     </div>
     <div id="view-cisco" hidden>
-      <button type="button" class="back" id="back-home">← Back</button>
+      <button type="button" class="back" id="back-cisco">← Back</button>
       <h2>Cisco CCNP decks</h2>
       <ul class="decks">
     <li><a class="deck-link" href="pdf2flashcard_output/CCNP-ENT-ENCOR_ch1_20260413_234115/deck.html"><span class="deck-title">CCNP-ENT-ENCOR — Chapter 1</span><span class="deck-sub">Chapter 1</span><span class="when">2026-04-13 23:42 UTC</span></a></li>
@@ -112,25 +113,48 @@
     <li><a class="deck-link" href="pdf2flashcard_output/CCNP-ENT-ENCOR_ch11_20260416_204617/deck.html"><span class="deck-title">CCNP-ENT-ENCOR — Chapter 11</span><span class="deck-sub">Chapter 11</span><span class="when">2026-04-16 20:47 UTC</span></a></li>
       </ul>
     </div>
+    <div id="view-juniper" hidden>
+      <button type="button" class="back" id="back-juniper">← Back</button>
+      <h2>Juniper / Junos decks</h2>
+      <ul class="decks">
+    <li><a class="deck-link" href="pdf2flashcard_jncia_output/junos-beginners-guide_ch1_20260416_233301/deck.html"><span class="deck-title">junos-beginners-guide — Chapter 1</span><span class="deck-sub">Chapter 1</span><span class="when">2026-04-16 23:34 UTC</span></a></li>
+    <li><a class="deck-link" href="pdf2flashcard_jncia_output/junos-beginners-guide_ch2_20260417_001307/deck.html"><span class="deck-title">junos-beginners-guide — Chapter 2</span><span class="deck-sub">Chapter 2</span><span class="when">2026-04-17 00:15 UTC</span></a></li>
+    <li><a class="deck-link" href="pdf2flashcard_jncia_output/junos-beginners-guide_ch3_20260417_115146/deck.html"><span class="deck-title">junos-beginners-guide — Chapter 3</span><span class="deck-sub">Chapter 3</span><span class="when">2026-04-17 11:53 UTC</span></a></li>
+      </ul>
+    </div>
     <footer>pdf2flashcard — run <code>pdf2flashcard serve</code> to open this page over HTTP.</footer>
   </main>
   <script>
 (function () {
   const home = document.getElementById("view-home");
   const cisco = document.getElementById("view-cisco");
+  const juniper = document.getElementById("view-juniper");
   function applyHash() {
-    if (location.hash === "#cisco") {
+    const h = location.hash;
+    if (h === "#cisco") {
       home.hidden = true;
       cisco.hidden = false;
-    } else {
+      juniper.hidden = true;
+    } else if (h === "#juniper") {
+      home.hidden = true;
       cisco.hidden = true;
+      juniper.hidden = false;
+    } else {
       home.hidden = false;
+      cisco.hidden = true;
+      juniper.hidden = true;
     }
   }
   document.getElementById("open-cisco").addEventListener("click", function () {
     location.hash = "#cisco";
   });
-  document.getElementById("back-home").addEventListener("click", function () {
+  document.getElementById("open-juniper").addEventListener("click", function () {
+    location.hash = "#juniper";
+  });
+  document.getElementById("back-cisco").addEventListener("click", function () {
+    location.hash = "";
+  });
+  document.getElementById("back-juniper").addEventListener("click", function () {
     location.hash = "";
   });
   window.addEventListener("hashchange", applyHash);

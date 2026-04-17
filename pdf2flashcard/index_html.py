@@ -96,12 +96,9 @@ def _deck_rows(project_root: Path, output_dir: Path) -> list[dict[str, str]]:
     return rows
 
 
-def write_library_index(project_root: Path, output_subdir: str = "pdf2flashcard_output") -> None:
-    """Write project_root/index.html listing latest Cisco decks under output_subdir."""
-    project_root = project_root.resolve()
-    out_dir = project_root / output_subdir
-    rows = _deck_rows(project_root, out_dir)
-
+def _deck_list_html(rows: list[dict[str, str]], empty_li: str) -> str:
+    if not rows:
+        return empty_li
     li_parts: list[str] = []
     for row in rows:
         title_e = html.escape(row["title"])
@@ -113,7 +110,23 @@ def write_library_index(project_root: Path, output_subdir: str = "pdf2flashcard_
             f'<span class="deck-title">{title_e}</span>'
             f'<span class="deck-sub">{sub_e}</span>{when_html}</a></li>'
         )
-    list_html = "\n    ".join(li_parts) if li_parts else '<li class="empty">No decks yet under <code>pdf2flashcard_output/</code>.</li>'
+    return "\n    ".join(li_parts)
+
+
+def write_library_index(project_root: Path) -> None:
+    """Write project_root/index.html listing latest decks per track (Cisco + JNCIA output dirs)."""
+    project_root = project_root.resolve()
+    cisco_rows = _deck_rows(project_root, project_root / "pdf2flashcard_output")
+    jncia_rows = _deck_rows(project_root, project_root / "pdf2flashcard_jncia_output")
+
+    list_cisco = _deck_list_html(
+        cisco_rows,
+        '<li class="empty">No decks yet under <code>pdf2flashcard_output/</code>.</li>',
+    )
+    list_juniper = _deck_list_html(
+        jncia_rows,
+        '<li class="empty">No decks yet under <code>pdf2flashcard_jncia_output/</code>.</li>',
+    )
 
     page = f"""<!DOCTYPE html>
 <html lang="en">
@@ -169,7 +182,8 @@ def write_library_index(project_root: Path, output_subdir: str = "pdf2flashcard_
       margin: 0;
     }}
     .back:hover {{ color: #c5cad6; }}
-    #view-cisco h2 {{ font-size: 1rem; margin: 0 0 0.75rem 0; font-weight: 600; }}
+    #view-cisco h2,
+    #view-juniper h2 {{ font-size: 1rem; margin: 0 0 0.75rem 0; font-weight: 600; }}
     ul.decks {{
       list-style: none;
       margin: 0;
@@ -208,17 +222,24 @@ def write_library_index(project_root: Path, output_subdir: str = "pdf2flashcard_
           <strong>Cisco CCNP</strong>
           <span>Flashcards from PDFs in <code>pdf2flashcard_output/</code> (latest run per chapter).</span>
         </button>
-        <button type="button" class="track" id="open-juniper" disabled>
-          <strong>Juniper JNCIA</strong>
-          <span>Coming soon — slide-based decks not wired yet.</span>
+        <button type="button" class="track" id="open-juniper">
+          <strong>Juniper JNCIA (Junos)</strong>
+          <span>Decks from <code>junos-beginners-guide.pdf</code> under <code>pdf2flashcard_jncia_output/</code>.</span>
         </button>
       </div>
     </div>
     <div id="view-cisco" hidden>
-      <button type="button" class="back" id="back-home">← Back</button>
+      <button type="button" class="back" id="back-cisco">← Back</button>
       <h2>Cisco CCNP decks</h2>
       <ul class="decks">
-    {list_html}
+    {list_cisco}
+      </ul>
+    </div>
+    <div id="view-juniper" hidden>
+      <button type="button" class="back" id="back-juniper">← Back</button>
+      <h2>Juniper / Junos decks</h2>
+      <ul class="decks">
+    {list_juniper}
       </ul>
     </div>
     <footer>pdf2flashcard — run <code>pdf2flashcard serve</code> to open this page over HTTP.</footer>
@@ -227,19 +248,33 @@ def write_library_index(project_root: Path, output_subdir: str = "pdf2flashcard_
 (function () {{
   const home = document.getElementById("view-home");
   const cisco = document.getElementById("view-cisco");
+  const juniper = document.getElementById("view-juniper");
   function applyHash() {{
-    if (location.hash === "#cisco") {{
+    const h = location.hash;
+    if (h === "#cisco") {{
       home.hidden = true;
       cisco.hidden = false;
-    }} else {{
+      juniper.hidden = true;
+    }} else if (h === "#juniper") {{
+      home.hidden = true;
       cisco.hidden = true;
+      juniper.hidden = false;
+    }} else {{
       home.hidden = false;
+      cisco.hidden = true;
+      juniper.hidden = true;
     }}
   }}
   document.getElementById("open-cisco").addEventListener("click", function () {{
     location.hash = "#cisco";
   }});
-  document.getElementById("back-home").addEventListener("click", function () {{
+  document.getElementById("open-juniper").addEventListener("click", function () {{
+    location.hash = "#juniper";
+  }});
+  document.getElementById("back-cisco").addEventListener("click", function () {{
+    location.hash = "";
+  }});
+  document.getElementById("back-juniper").addEventListener("click", function () {{
     location.hash = "";
   }});
   window.addEventListener("hashchange", applyHash);
