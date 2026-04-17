@@ -1,0 +1,152 @@
+Front	Back	Tags
+What are the four primary methods to manage and access a Juniper device?	"1. Graphical access via J-Web (HTTPS on a configured interface)
+2. SSH or Telnet to an IP address on the device
+3. Console port (RJ45 or micro-USB) for direct serial access
+4. Management port (fxp0 or em0) for out-of-band access"	management access
+What is the default IP address and subnet for the built-in DHCP server on smaller Juniper devices like the SRX320?	192.168.1.0/24. The SRX itself is 192.168.1.1. You can connect to ports 0/1–0/6, get a DHCP address, and access J-Web at https://192.168.1.1.	DHCP SRX J-Web
+What is the difference between SSH and Telnet for remote CLI access?	SSH encrypts all traffic (TCP port 22), while Telnet sends everything in plain text (TCP port 23). Always prefer SSH for security.	SSH Telnet security
+What cable is used to connect to the console port on a Juniper device, and what is it sometimes called?	A console cable (also called a rollover cable). One end plugs into the RJ45 console port; the other typically connects to a USB port on your computer.	console cable
+When you console into a brand-new Juniper device, what prompt do you see, and what does it indicate?	"Amnesiac (ttyd0)
+login: root
+root@%
+
+The % prompt means you are in the FreeBSD/Linux shell. Type 'cli' to enter operational mode."	console shell operational mode
+What is the difference between the management interface (fxp0 or em0) and a regular data interface?	The management interface is out-of-band: you can reach the device itself via this IP, but traffic cannot transit through it to the rest of your network. It's isolated for management only.	management fxp0 em0 out-of-band
+What are the two CLI modes in Junos, and how do you recognize each?	Operational mode (prompt ends with >) for show/troubleshooting commands, and Configuration mode (prompt ends with #) for making config changes. Type 'configure' to enter config mode; 'exit' to leave it.	CLI operational mode configuration mode
+How do you auto-complete commands in Junos, and what is special about the way Junos displays them?	Press Space or Tab. Junos auto-completes and displays the full command on screen (not the abbreviated form), making output clean and readable.	CLI auto-complete
+How do you see all available commands or options at any point in the Junos CLI?	Type ? (no need to press Enter). Junos lists all possible completions at that hierarchy level.	CLI help
+What command shows the current running (active) configuration in Junos?	show configuration (in operational mode). You can also use 'show configuration | display set' to see it as set commands.	configuration show
+What is the candidate configuration in Junos?	A staging area for config changes. All 'set' commands go into the candidate config, not the active config, until you commit. This lets you review and test changes before they go live.	candidate configuration commit
+How do you compare your candidate configuration to the active configuration?	"In configuration mode, type: show | compare
+Lines with + are being added; lines with - are being removed."	configuration compare
+What command discards all uncommitted changes in the candidate configuration?	rollback (or rollback 0). This reloads the active config into the candidate, erasing any pending changes.	rollback candidate configuration
+What is the purpose of 'commit confirmed' and how does it work?	commit confirmed <minutes> saves your changes but automatically rolls back after the specified time unless you type 'commit' again to confirm. Default is 10 minutes. This prevents lockout from a bad config.	commit commit confirmed rollback
+How do you save your candidate configuration changes permanently in Junos?	Type commit in configuration mode. Optionally use 'commit and-quit' to commit and return to operational mode.	commit configuration
+What does 'commit check' do?	It validates the candidate configuration for syntax and referential errors (e.g., referencing a non-existent firewall filter) without actually committing the changes.	commit commit check
+On a device with dual Routing Engines, what command ensures both REs receive the same configuration?	commit synchronize. Better yet, configure 'set system commit synchronize' once so every future 'commit' automatically syncs both REs.	commit dual RE synchronize
+How many previous configurations does Junos store by default, and how do you view the commit history?	Junos stores up to 50 previous configs. Use 'show system commit' to see the list, with 0 being the current active config, 1 the previous, etc.	rollback commit history
+How do you roll back to a specific previous configuration (e.g., the 5th one back)?	"In configuration mode: rollback 5
+This loads that config into the candidate. Then 'show | compare' to review, and 'commit' to activate it."	rollback configuration
+What command adds a comment to a commit so others know what changed?	"commit comment ""Your message here""
+The comment appears in 'show system commit' output."	commit comment
+How do you annotate a section of the configuration with a comment (e.g., to warn others)?	"In configuration mode: annotate <hierarchy> ""Your comment""
+Example: annotate protocols ""Only Chris Parker can configure this!""
+The comment appears above that stanza in 'show configuration'."	annotate configuration
+What does the 'protect' command do in configuration mode?	protect <hierarchy> prevents that section from being deleted. Attempts to delete it will fail at commit. Use 'unprotect' to remove the protection.	protect configuration
+What is the difference between 'disable' and 'deactivate' for an interface?	'disable' sets the interface admin-down (it still appears in config and 'show interfaces terse' but is down). 'deactivate' makes Junos ignore the config entirely, as if it never existed. Use 'activate' to reverse 'deactivate'.	disable deactivate interfaces
+How do you navigate down into a specific hierarchy level in configuration mode to reduce typing?	"Use 'edit <hierarchy>'. Example: edit interfaces ge-0/0/0 unit 0
+Now all 'set' commands apply at that level. Type 'top' to return to [edit], or 'up' to go up one level."	edit hierarchy configuration mode
+What keyboard shortcut deletes the entire current line in the Junos CLI?	Ctrl+u	CLI keyboard shortcuts
+What keyboard shortcuts move the cursor to the beginning and end of the line?	Ctrl+a (beginning), Ctrl+e (end)	CLI keyboard shortcuts
+How do you delete one word at a time (backward) in the CLI?	Ctrl+w (or Esc+Backspace / Alt+Backspace)	CLI keyboard shortcuts
+How do you run an operational command (like 'ping' or 'show interfaces') while in configuration mode?	"Prefix it with 'run'. Example: run ping 10.10.13.3
+Best practice: exit config mode when not actively configuring."	configuration mode run operational
+What does 'show interfaces terse' display?	A concise table of all interfaces showing Admin status, Link status, protocol families (inet, inet6, etc.), and IP addresses. Very useful for quick status checks.	interfaces show terse
+In 'show interfaces terse', what is the difference between the Admin and Link columns?	Admin shows if the interface is administratively enabled or disabled (via config). Link shows the physical link state (up if cable/optics are good, down otherwise).	interfaces admin link
+What are the four output modifiers you can add to most 'show' commands to control detail level?	terse (minimal), brief (summary), detail (more info), extensive (maximum detail, including error counters and stats).	show output modifiers
+How do you filter CLI output to show only lines containing a specific string (e.g., 'ge')?	"Pipe to 'match': show interfaces terse | match ge
+You can chain multiple matches or use regex: | match ""ge|inet"""	CLI pipe match
+How do you exclude lines containing a specific string from CLI output?	Pipe to 'except': show interfaces terse | except inet	CLI pipe except
+How do you count the number of lines in CLI output?	Pipe to 'count': show interfaces terse | match ge | count	CLI pipe count
+How do you display only the last N lines of output (e.g., last 10 log entries)?	Pipe to 'last N': show log messages | last 10	CLI pipe last
+How do you prevent CLI output from pausing at '---more---' prompts?	"Pipe to 'no-more': show configuration | no-more
+All output prints at once; you can scroll back in your terminal."	CLI pipe no-more
+How do you save the output of any CLI command to a file on the device?	"Pipe to 'save <filename>': show configuration | save backup.txt
+The file is saved in your home directory (or specify a path)."	CLI pipe save
+How do you refresh a command's output every N seconds (e.g., to monitor interface stats in real time)?	"Pipe to 'refresh N': show interfaces ge-0/0/0 extensive | match error | refresh 2
+Press Ctrl+C to stop."	CLI pipe refresh
+What command clears interface statistics counters?	"clear interfaces statistics <interface-name>
+Example: clear interfaces statistics ge-0/0/0
+Useful to see if errors are current or historical."	interfaces clear statistics
+How do you view built-in help for a specific topic or command in Junos?	"help topic <topic> (general info) or help reference <topic> (config syntax).
+Example: help topic ospf export"	help CLI
+How do you search for all commands related to a keyword (e.g., 'optics')?	"help apropos <keyword>
+Example: help apropos optics
+Shows every command and help file containing that word."	help apropos
+What does 'help syslog <MESSAGE_ID>' do?	Displays an explanation of a specific syslog message (e.g., help syslog LACPD_TIMEOUT). Very useful for understanding log entries.	help syslog logging
+What hidden command displays a random CLI tip?	"help tip cli
+You can add a number to bookmark a specific tip."	help CLI tips
+What hidden command displays a haiku along with 'show version'?	"show version and haiku
+(Cannot be tab-completed; must be typed in full.)"	show haiku fun
+How do you delete a specific configuration statement?	"In configuration mode: delete <hierarchy>
+Example: delete interfaces ge-0/0/2 unit 0 family inet address 10.10.14.1/24
+Note: 'delete' removes only the final element unless you delete a higher-level stanza."	delete configuration
+How do you delete all interfaces matching a wildcard pattern (e.g., all ge-0/0/* interfaces)?	"wildcard delete interfaces ge-0/0/*
+Junos prompts for confirmation. Use with caution!"	wildcard delete configuration
+How do you rename a configuration element (e.g., change an IP address)?	"rename <old> to <new>
+Example: rename family inet address 10.10.41.1/24 to address 10.10.14.1/24"	rename configuration
+How do you replace every occurrence of a string throughout the configuration (e.g., change interface ge-0/0/2 to ge-0/0/3 everywhere)?	"replace pattern <old> with <new>
+Example: replace pattern ge-0/0/2 with ge-0/0/3
+Changes all references in protocols, interfaces, etc."	replace configuration
+How do you copy an entire configuration stanza to another location (e.g., duplicate an interface config)?	"copy <source> to <destination>
+Example: copy interfaces ge-0/0/2 to ge-0/0/3
+Then edit the new stanza as needed."	copy configuration
+In a firewall filter or routing policy, how do you insert a new term before or after an existing term?	"insert term <new-term> before term <existing-term>
+or
+insert term <new-term> after term <existing-term>
+Terms are processed top-to-bottom, so order matters."	insert firewall policy
+What are the three main ways to load a configuration file into the candidate config?	"1. load override <file> – replace entire candidate with file
+2. load merge <file> – merge file into candidate (keeps existing config)
+3. load replace <file> – replace only sections tagged with 'replace:' in the file"	load configuration
+How do you paste a configuration from your clipboard into the CLI?	"In configuration mode: load override terminal (or load merge terminal)
+Paste the config, then press Ctrl+D to finish."	load terminal configuration
+How do you compare the active configuration to a previous rollback version without loading it?	"show configuration | compare rollback <N>
+Example: show configuration | compare rollback 6"	compare rollback configuration
+What command saves the candidate configuration (including uncommitted changes) to a named file?	"In configuration mode: save <filename>
+Example: save my_candidate.txt
+The file is saved in your home directory."	save configuration
+How do you view the contents of a text file stored on the device?	"file show <filename>
+Example: file show backup.txt"	file show
+How do you list files in your home directory?	"file list
+(You can also specify a path: file list /var/log/)"	file list
+What are the two modes you can enter configuration mode in to prevent conflicts with other users?	"1. configure exclusive – locks out all other users from config mode
+2. configure private – gives you a private candidate config; others can also use 'configure private' for their own changes"	configure exclusive private
+How do you see who else is currently editing the configuration?	"In configuration mode: status
+or when entering config mode, Junos warns you if others are already in."	status configuration mode
+What does 'set cli screen-width 500' do, and when should you use it?	Increases the CLI line width from the default 80 characters to 500, preventing long commands from wrapping awkwardly. Run it in operational mode at the start of each session.	CLI screen-width
+"What is J-Web, and how do you enable it?
+[figures/fig_008_p113.png]"	"J-Web is Juniper's graphical web interface for managing Junos devices. Enable it with:
+set system services web-management https interface <interface-name>
+Then browse to https://<device-IP>."	J-Web GUI
+"What are some tasks you can perform in J-Web?
+[figures/fig_001_p114.png]"	Configure interfaces, view system info, manage users, upgrade Junos software, view commit history, compare configs, perform packet captures, run ping/traceroute, and more—all via a point-and-click interface.	J-Web GUI
+"In J-Web, how do you commit configuration changes?
+[figures/fig_011_p115.png]"	Click the downward arrow icon in the top-right corner. A menu appears with options to Commit, Commit Confirm, Compare, or Discard changes.	J-Web commit
+What is the hierarchical structure of a Junos configuration, and why is it important?	Junos config is organized in a tree: top-level stanzas (system, interfaces, protocols, etc.) contain nested sub-stanzas. This hierarchy makes configs predictable, readable, and easy to navigate. Curly braces {} and indentation show the structure.	configuration hierarchy
+What are the main top-level configuration stanzas in Junos?	system (device settings, users, logging), interfaces (physical/logical interface config), protocols (routing protocols), routing-options (static routes, router-id), policy-options (routing policies), firewall (filters/ACLs), routing-instances (VRFs).	configuration hierarchy
+How do you view the configuration in 'set' command format instead of hierarchical format?	"show configuration | display set
+Each line is a full 'set' command you could paste back in."	configuration display set
+What does 'display inheritance' do?	Shows the full compiled configuration, including any settings inherited from configuration groups. Useful for seeing the complete effective config.	configuration display inheritance
+How do you hide a section of the configuration from normal 'show configuration' output?	"set <hierarchy> apply-flags omit
+Example: set firewall apply-flags omit
+The section shows as '/* OMITTED */' unless you use 'display omit' or 'display set'."	configuration omit
+What is the difference between a physical interface and a logical interface (unit) in Junos?	The physical interface (e.g., ge-0/0/0) holds physical properties (speed, duplex). The logical interface or unit (e.g., ge-0/0/0.0) holds Layer 3 config like IP addresses. One physical interface can have multiple units (for VLANs, sub-interfaces, etc.).	interfaces physical logical unit
+How do you set an interface description in Junos?	"set interfaces <interface-name> description ""Your description here""
+Example: set interfaces ge-0/0/1 description ""Connection to ISP"""	interfaces description
+What command shows detailed interface statistics, including error counters?	"show interfaces <interface-name> extensive
+Pipe to 'match error' to focus on error stats."	interfaces extensive errors
+What does the 'Last flapped' field in 'show interfaces' output indicate?	The date and time the interface last went down (or came up). Useful for correlating outages with events.	interfaces flapped
+How do you configure an IPv4 address on an interface?	"set interfaces <interface> unit <unit> family inet address <IP/prefix>
+Example: set interfaces ge-0/0/0 unit 0 family inet address 10.10.12.1/24"	interfaces IPv4 inet
+How do you configure an IPv6 address on an interface?	"set interfaces <interface> unit <unit> family inet6 address <IPv6/prefix>
+Example: set interfaces ge-0/0/1 unit 0 family inet6 address 2001:db8:0:13::1/64"	interfaces IPv6 inet6
+What does 'show system uptime' display?	Current time, system boot time, how long the system has been up, when protocols started, and when the config was last changed. Useful to verify if someone really rebooted the device.	system uptime
+What command shows the Junos version and hardware model?	"show version
+Displays hostname, model, Junos version, and installed software packages."	system version
+How do you send a message to all users currently logged into the device?	"request message all message ""Your message here""
+or to a specific user: request message user <username> message ""...""
+Useful for maintenance warnings (or pranks)."	operational message
+What is the purpose of the 'monitor' command in operational mode?	"Displays real-time updates of interface stats, logs, or other dynamic data without repeatedly typing commands. Example: monitor interface ge-0/0/0
+Press Ctrl+C to stop."	monitor operational
+How do you reboot a Junos device from the CLI?	"request system reboot
+Junos prompts for confirmation. Add 'at <time>' to schedule it."	system reboot
+What is the difference between 'commit' and 'commit and-quit'?	'commit' saves changes and stays in configuration mode. 'commit and-quit' saves changes and exits to operational mode.	commit configuration mode
+Why is it a best practice to always use 'show | compare' before committing?	It shows exactly what will change (additions with +, deletions with -). This prevents accidental misconfigurations and lets you catch errors before they go live.	commit compare best practice
+What is the advantage of Junos storing 50 previous configurations?	You can quickly roll back to any of the last 50 commits if a change causes problems. No need for external backups (though those are still recommended). Use 'show system commit' to see the list.	rollback commit history best practice
+How does Junos prevent you from committing a configuration with syntax errors or missing references?	Junos validates syntax as you type and checks for missing references (e.g., a firewall filter applied to an interface but not defined) at commit time. The commit fails with an error message if invalid.	commit validation
+What is the benefit of using 'configure private' in a multi-user environment?	Each user gets their own private candidate config. Changes don't interfere with each other. Junos prevents conflicts if two users try to commit changes to the same stanza.	configure private multi-user
+What is the purpose of configuration groups in Junos?	Configuration groups let you define settings once and apply them to multiple places (e.g., common interface settings, SNMP config). Use 'display inheritance' to see the full compiled config including inherited settings.	configuration groups inheritance
+How do you view the XML representation of the configuration?	"show configuration | display xml
+Useful for automation scripts and API interactions."	configuration XML automation
+What is the difference between the active configuration and the candidate configuration?	The active configuration is the live, running config on the device. The candidate configuration is a staging area where you make changes. Changes only become active after you commit.	active candidate configuration
+Why is the Junos candidate/commit model safer than configs that go live immediately?	You can review all changes with 'show | compare', test with 'commit check', and use 'commit confirmed' to auto-rollback if something goes wrong. Mistakes can be caught and fixed before they impact the network.	candidate commit safety best practice

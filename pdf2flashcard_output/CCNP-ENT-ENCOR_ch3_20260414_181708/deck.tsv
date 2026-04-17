@@ -1,0 +1,54 @@
+Front	Back	Tags
+What is the purpose of root bridge placement in STP?	Root bridge placement minimizes the number of hops to the furthest switch in the topology and ensures consistent STP behavior. The root bridge should be placed on a core switch at Layer 2/Layer 3 boundaries, considering redundant connections, blocked ports, and the switch's ability to handle cross-switch traffic.	STP root-bridge design
+What are the two commands to configure STP priority for root bridge placement?	"1) spanning-tree vlan vlan-id priority priority (priority 0-61440 in increments of 4096)
+2) spanning-tree vlan vlan-id root {primary | secondary} [diameter diameter] (primary sets priority to 24576, secondary to 28672)"	STP root-bridge commands
+What priority values should be set for primary and secondary root bridges to prevent erroneous devices from taking over?	Set the primary root switch priority to 0 and the secondary root switch priority to 4096. Additionally, root guard should be used on designated ports.	STP root-bridge best-practice
+In STP path cost calculation, when does a switch add its port cost to the total path cost?	The receiving switch adds the port cost for the interface on which the BPDU was received to the total path cost value in the BPDU. The advertising switch does NOT include the cost of the port out which the BPDU is advertised.	STP path-cost BPDU
+What command modifies the STP port cost, and what is its effect?	"Command: spanning-tree [vlan vlan-id] cost cost
+Effect: Lowering the cost on an alternate port can make it designated (forwarding); raising the cost on a designated port can make it alternate (blocking). Without the vlan keyword, it affects all VLANs."	STP port-cost commands
+What is the purpose of STP port priority and how is it configured?	STP port priority determines which port becomes the root port when multiple links exist between switches with the same system ID and path cost. Configured on the upstream switch with: spanning-tree [vlan vlan-id] port-priority priority (lower value is preferred).	STP port-priority commands
+What is root guard and where should it be placed?	Root guard prevents a configured port from becoming a root port, blocking downstream switches from becoming the root bridge. It places a port in ErrDisabled state if a superior BPDU is received. Enable with: spanning-tree guard root. Place on designated ports toward switches that should never become root bridges.	STP root-guard protection
+What are the two main benefits of STP portfast?	"1) Disables TCN (Topology Change Notification) generation for access ports, increasing L2 network stability
+2) Bypasses listening and learning states, allowing immediate forwarding—beneficial for DHCP and PXE environments."	STP portfast optimization
+How do you enable STP portfast globally versus on a specific interface?	"Globally (all access ports): spanning-tree portfast default
+Specific interface: spanning-tree portfast
+Trunk port: spanning-tree portfast trunk
+Disable on specific port: spanning-tree portfast disable"	STP portfast commands
+What is BPDU guard and what happens when a BPDU is received on a BPDU guard-enabled port?	BPDU guard is a safety mechanism that shuts down portfast-enabled ports upon receipt of a BPDU, preventing accidental loops from unauthorized switches. The port is placed in ErrDisabled state and generates a syslog message.	STP BPDU-guard protection
+How do you configure BPDU guard globally and on a specific interface?	"Globally (all portfast ports): spanning-tree portfast bpduguard default
+Specific interface: spanning-tree bpduguard {enable | disable}
+Typically configured on all host-facing portfast ports."	STP BPDU-guard commands
+How do you configure automatic error recovery for BPDU guard violations?	"Enable recovery: errdisable recovery cause bpduguard
+Change interval (default 300 sec): errdisable recovery interval time-seconds (range: 5-86400 seconds)
+This reduces administrative overhead by automatically reactivating shut-down ports."	STP BPDU-guard error-recovery
+What is the difference between global and interface-specific BPDU filter behavior?	"Global (spanning-tree portfast bpdufilter default): Sends 10-12 BPDUs initially; if BPDUs received, processes them based on preference
+Interface-specific (spanning-tree bpdufilter enable): Does not send any BPDUs; does not process received BPDUs. Use with caution as it can cause loops."	STP BPDU-filter behavior
+What problem does STP loop guard solve and how does it work?	Loop guard prevents alternative or root ports from becoming designated ports due to loss of BPDUs (e.g., unidirectional link failure). It places the port in ErrDisabled state while BPDUs are not received; port recovers when BPDUs resume. Should NOT be enabled on portfast ports.	STP loop-guard protection
+How do you enable STP loop guard globally versus on a specific interface?	"Globally: spanning-tree loopguard default
+Specific interface: spanning-tree guard loop
+View inconsistent ports: show spanning-tree inconsistentports"	STP loop-guard commands
+What is UDLD and what problem does it solve?	Unidirectional Link Detection (UDLD) monitors fiber-optic cables for bidirectional communication. It solves the problem of unidirectional traffic flows (one strand broken) that can cause forwarding loops when interfaces show up/up but BPDUs aren't transmitted.	UDLD fiber protection
+What are the two UDLD modes and how do they differ?	"Normal mode: If frame not acknowledged, link is undetermined but port remains active
+Aggressive mode: If frame not acknowledged, switch sends 8 more packets in 1-second intervals; if still not acknowledged, port is placed in error state."	UDLD modes behavior
+How do you enable UDLD globally and on a specific port?	"Globally (SFP-based ports): udld enable [aggressive]
+Specific port: udld port [aggressive]
+Disable on port: udld port disable
+Enable recovery: udld recovery [interval time] (default 5 minutes)"	UDLD commands configuration
+What commands verify UDLD operation and neighborship?	"show udld neighbors - displays neighbor devices and bidirectional state
+show udld interface-id - detailed info including current state, device IDs, port IDs, message intervals, and timeout intervals"	UDLD verification commands
+What are common symptoms and causes of Layer 2 forwarding loops?	"Symptoms: High CPU consumption, low free memory, network slowdown, switches may crash, MAC address flapping between interfaces
+Causes: STP disabled, misconfigured load balancer, misconfigured virtual switch bridging physical ports, unauthorized switches/hubs"	STP troubleshooting loops
+What syslog message indicates a MAC address flapping condition and what should you investigate?	"Message: %SW_MATM-4-MACFLAP_NOTIF: Host [MAC] in vlan [X] is flapping between port [Y] and port [Z]
+Investigate: Check STP is enabled and working properly on all switches hosting that VLAN to ensure no forwarding loop exists."	STP troubleshooting MAC-flapping
+In what increments can STP priority be configured?	STP priority can be configured in increments of 4096, with a range from 0 to 61,440.	STP priority fundamentals
+What is the STP port priority range and which value is more preferred?	STP port priority ranges from 0 to 240 in increments of 16 (default is 128). Lower values are more preferred. This is configured on the upstream (designated) switch and affects downstream root port selection.	STP port-priority fundamentals
+When should portfast trunk be used and what is the risk?	Use only on trunk ports connecting to a single host (e.g., server with one NIC running hypervisor with VMs on different VLANs). Risk: Running on interfaces connected to other switches or bridges can result in a bridging loop.	STP portfast trunk
+What key terms are defined in Chapter 3 on Advanced STP Tuning?	BPDU filter, BPDU guard, root guard, STP portfast, STP loop guard, Unidirectional Link Detection (UDLD)	STP key-terms definitions
+Compare root guard vs BPDU guard: when and where to use each?	"Root guard: Prevents designated ports from becoming root ports (blocks superior BPDUs); use on designated ports toward switches that should never be root
+BPDU guard: Shuts down portfast ports that receive BPDUs; use on all host-facing access ports to prevent unauthorized switches"	STP protection compare
+Compare loop guard vs UDLD: what problems does each solve?	"Loop guard: Prevents ports from becoming designated due to BPDU loss; software-based STP protection
+UDLD: Detects physical unidirectional link failures on fiber; hardware-based bidirectional monitoring
+Both solve unidirectional link problems but at different layers."	STP UDLD compare
+What is the relationship between portfast, BPDU guard, and BPDU filter in typical deployments?	Typical deployment: Enable portfast on all access ports (bypasses listening/learning), then enable BPDU guard globally to shut down those ports if BPDUs received (prevents loops from unauthorized switches). BPDU filter is rarely needed and adds complexity/risk—avoid unless specific requirement exists.	STP portfast best-practice
+What happens to STP when the optional diameter parameter is used with the root primary/secondary command?	The diameter parameter tunes STP convergence by modifying timers based on the maximum number of Layer 2 hops between a switch and the root bridge. Timers are carried throughout the topology via the root bridge's BPDUs, so they don't need modification on other switches.	STP root-bridge diameter
+What is the default STP priority value and how is it displayed in show commands?	Default priority is 32768. In show commands, it appears as 32769 for VLAN 1 because the displayed value includes the system priority (32768) plus the sys-id-ext (VLAN ID = 1), shown as 'priority 32768 sys-id-ext 1'.	STP priority verification

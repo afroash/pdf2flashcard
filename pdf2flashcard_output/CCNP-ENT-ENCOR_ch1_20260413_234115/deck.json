@@ -1,0 +1,387 @@
+{
+  "version": 1,
+  "meta": {
+    "deck_title": "CCNP-ENT-ENCOR — Chapter 1",
+    "pdf_path": "/home/ashley/vibes/pdf2flashcard/CCNP-ENT-ENCOR.pdf",
+    "chapter": 1,
+    "pages": [
+      47,
+      78
+    ],
+    "chapter_detection": "toc",
+    "model": "claude-sonnet-4-5-20250929",
+    "created_at": "2026-04-13T23:42:41.074903+00:00",
+    "key_topic_pattern": "(?i)key\\s+topic",
+    "key_topic_excerpt_count": 5,
+    "card_count": 40
+  },
+  "cards": [
+    {
+      "front": "What is a collision domain?",
+      "back": "A network segment where devices share the same transmission medium and must use CSMA/CD to avoid collisions. Hubs extend collision domains, while switches create separate collision domains per port, enabling full-duplex operation.",
+      "tags": [
+        "Layer2",
+        "collision-domain",
+        "switching"
+      ]
+    },
+    {
+      "front": "How do VLANs (Virtual LANs) improve network design?",
+      "back": "VLANs provide logical segmentation by creating multiple broadcast domains on the same switch. They enable higher port utilization, prevent broadcast traffic between VLANs, and allow flexible host placement without physical rewiring.",
+      "tags": [
+        "VLAN",
+        "Layer2",
+        "broadcast-domain"
+      ]
+    },
+    {
+      "front": "What is an access port and how is it configured?",
+      "back": "An access port is assigned to only one VLAN and carries untagged traffic for that VLAN. Configure with: switchport mode access and switchport access vlan <vlan-id>. By default, ports are in VLAN 1.",
+      "tags": [
+        "VLAN",
+        "access-port",
+        "configuration"
+      ]
+    },
+    {
+      "front": "What is a trunk port and how is it configured?",
+      "back": "A trunk port carries multiple VLANs using 802.1Q tagging. Configure with: switchport mode trunk. Trunk ports are typically used between switches, routers, or virtualized servers to carry multiple VLANs over a single link.",
+      "tags": [
+        "VLAN",
+        "trunk-port",
+        "802.1Q"
+      ]
+    },
+    {
+      "front": "What is Content Addressable Memory (CAM) and its purpose?",
+      "back": "CAM is high-speed memory used to store the MAC address table. It provides binary search results (0 or 1) and enables switches to quickly look up destination MAC addresses to forward frames to the correct port, reducing collision domains.",
+      "tags": [
+        "CAM",
+        "MAC-table",
+        "switching"
+      ]
+    },
+    {
+      "front": "Explain the Address Resolution Protocol (ARP) process.",
+      "back": "ARP maps Layer 3 IP addresses to Layer 2 MAC addresses. When a device needs a MAC address, it broadcasts an ARP request. The device with the matching IP responds with its MAC address. The requesting device caches this in its ARP table.",
+      "tags": [
+        "ARP",
+        "Layer3",
+        "addressing"
+      ]
+    },
+    {
+      "front": "How does packet routing differ from local network forwarding?",
+      "back": "Local forwarding uses the destination MAC from the ARP table for same-subnet traffic. Routing occurs when destinations are on different subnets: the device uses its routing table to find the next-hop IP, then uses ARP to get the next-hop MAC address.",
+      "tags": [
+        "routing",
+        "Layer3",
+        "forwarding"
+      ]
+    },
+    {
+      "front": "How are IP addresses assigned to router interfaces?",
+      "back": "IPv4: ip address <ip-address> <subnet-mask> (use 'secondary' keyword for additional addresses). IPv6: ipv6 address <ipv6-address>/<prefix-length> (can repeat for multiple addresses). Interfaces must be 'no shutdown' to be active.",
+      "tags": [
+        "IP-addressing",
+        "configuration",
+        "IPv4",
+        "IPv6"
+      ]
+    },
+    {
+      "front": "What is process switching and when is it used?",
+      "back": "Process switching (software switching/slow path) uses the general-purpose CPU to forward packets. It's the fallback when CEF cannot handle packets, such as control traffic, packets with IP options, or when additional information (like ARP) is needed.",
+      "tags": [
+        "process-switching",
+        "CEF",
+        "forwarding"
+      ]
+    },
+    {
+      "front": "What is Cisco Express Forwarding (CEF)?",
+      "back": "CEF is Cisco's default high-speed switching mechanism using pre-built tables (FIB and adjacency table) for fast packet forwarding. It can be software-based (CPU) or hardware-based (ASICs/TCAM), avoiding the overhead of process switching.",
+      "tags": [
+        "CEF",
+        "forwarding",
+        "performance"
+      ]
+    },
+    {
+      "front": "What is Ternary Content Addressable Memory (TCAM)?",
+      "back": "TCAM extends CAM with three search results: 0 (true), 1 (false), X (don't care). It stores entries in Value-Mask-Result format, enabling fast matching on multiple packet fields (L2/L3 addresses, protocol, QoS) for ACLs, routing, and QoS decisions.",
+      "tags": [
+        "TCAM",
+        "hardware",
+        "switching"
+      ]
+    },
+    {
+      "front": "What are the two main components of Software CEF?",
+      "back": "1) Forwarding Information Base (FIB): mirrors the routing table with next-hop IP addresses. 2) Adjacency table: contains next-hop MAC addresses, egress interface MAC addresses, and outbound interfaces, built from ARP and Layer 2 protocol tables.",
+      "tags": [
+        "CEF",
+        "FIB",
+        "adjacency-table"
+      ]
+    },
+    {
+      "front": "What are SDM templates and why are they important?",
+      "back": "SDM (Switching Database Manager) templates allocate TCAM memory for different features (VLANs, MAC addresses, routes, ACLs). Configure with 'sdm prefer {vlan | advanced}' and reload. Proper allocation prevents overflow to CPU, which degrades performance.",
+      "tags": [
+        "SDM",
+        "TCAM",
+        "resource-management"
+      ]
+    },
+    {
+      "front": "What is the native VLAN and its security consideration?",
+      "back": "The native VLAN (default VLAN 1) carries untagged traffic on trunk ports. All switch control plane traffic uses VLAN 1. Best practice: change native VLAN to an unused VLAN (not VLAN 1) to improve security and prevent VLAN hopping attacks.",
+      "tags": [
+        "VLAN",
+        "trunk-port",
+        "security",
+        "native-VLAN"
+      ]
+    },
+    {
+      "front": "How do you restrict VLANs on a trunk port?",
+      "back": "Use: switchport trunk allowed vlan <vlan-ids>. Options: 'all' (all VLANs), 'none' (no VLANs), 'add <vlan-ids>' (add to existing), 'remove <vlan-ids>' (remove from existing). Best practice: use add/remove to avoid overwriting the list.",
+      "tags": [
+        "trunk-port",
+        "VLAN",
+        "configuration"
+      ]
+    },
+    {
+      "front": "What command shows the MAC address table and how can you filter it?",
+      "back": "show mac address-table [dynamic | address <mac> | vlan <vlan-id>]. Use 'dynamic' for learned entries, 'address' for specific MAC, 'vlan' for specific VLAN. Clear with: clear mac address-table dynamic [address/interface/vlan].",
+      "tags": [
+        "MAC-table",
+        "verification",
+        "troubleshooting"
+      ]
+    },
+    {
+      "front": "What is the difference between centralized and distributed forwarding?",
+      "back": "Centralized: all packet switching decisions made by the Route Processor (RP). Distributed: line cards have local forwarding engines and make switching decisions independently, only using RP for control plane, greatly improving throughput.",
+      "tags": [
+        "forwarding",
+        "architecture",
+        "performance"
+      ]
+    },
+    {
+      "front": "What is a Switched Virtual Interface (SVI)?",
+      "back": "An SVI is a Layer 3 interface associated with a VLAN, configured with 'interface vlan <vlan-id>'. It requires at least one active port in that VLAN. On multilayer switches, SVIs enable inter-VLAN routing without an external router.",
+      "tags": [
+        "SVI",
+        "VLAN",
+        "Layer3",
+        "routing"
+      ]
+    },
+    {
+      "front": "How do you create a routed switch port?",
+      "back": "Use 'no switchport' to convert a Layer 2 port to a routed port, then assign an IP address. This creates a point-to-point Layer 3 link without needing a VLAN or SVI, useful for switch-to-router or switch-to-switch routing connections.",
+      "tags": [
+        "routed-port",
+        "Layer3",
+        "configuration"
+      ]
+    },
+    {
+      "front": "What are routed subinterfaces and when are they used?",
+      "back": "Subinterfaces (e.g., Gi0/0.10) allow one physical router port to route multiple VLANs. Configure with 'encapsulation dot1q <vlan-id>' and assign IP addresses. Used when multiple VLANs need routing but physical ports are limited (router-on-a-stick).",
+      "tags": [
+        "subinterface",
+        "VLAN",
+        "routing",
+        "802.1Q"
+      ]
+    },
+    {
+      "front": "What is the 802.1Q VLAN tag structure?",
+      "back": "32-bit header added to Ethernet frames: TPID (16-bit, 0x8100 identifier), PCP (3-bit CoS/QoS), DEI (1-bit drop eligible), VLAN ID (12-bit, supports 4094 VLANs). Native VLAN traffic is untagged.",
+      "tags": [
+        "802.1Q",
+        "VLAN",
+        "tagging"
+      ]
+    },
+    {
+      "front": "What VLAN ranges exist on Catalyst switches?",
+      "back": "VLAN 0: reserved for 802.1P. VLAN 1: default, cannot delete. VLANs 2-1001: normal range. VLANs 1002-1005: reserved. VLANs 1006-4094: extended range. All can be modified except 0, 1, and 1002-1005.",
+      "tags": [
+        "VLAN",
+        "ranges",
+        "configuration"
+      ]
+    },
+    {
+      "front": "What does 'show interfaces trunk' display?",
+      "back": "Section 1: trunk ports, status, native VLAN, EtherChannel association. Section 2: VLANs allowed on trunk. Section 3: VLANs in spanning-tree forwarding state. Essential for troubleshooting trunk connectivity and VLAN propagation.",
+      "tags": [
+        "trunk-port",
+        "verification",
+        "troubleshooting"
+      ]
+    },
+    {
+      "front": "What is unknown unicast flooding?",
+      "back": "When a switch receives a frame with a destination MAC not in its MAC address table, it floods the frame out all ports in that VLAN (except the source port). This continues until the destination responds and the MAC is learned.",
+      "tags": [
+        "switching",
+        "MAC-table",
+        "flooding"
+      ]
+    },
+    {
+      "front": "How does a switch build its MAC address table?",
+      "back": "A switch examines the source MAC address of received frames and associates it with the ingress port and VLAN. Entries age out after inactivity (default ~5 minutes). This enables point-to-point forwarding and reduces collision domains.",
+      "tags": [
+        "MAC-table",
+        "learning",
+        "switching"
+      ]
+    },
+    {
+      "front": "What is the purpose of the 'show interfaces status' command?",
+      "back": "Displays condensed port information: port ID, description, status (connected/notconnect/err-disabled), VLAN/trunk, duplex, speed, and type. Useful for quick overview of all switch ports and identifying issues.",
+      "tags": [
+        "verification",
+        "troubleshooting",
+        "interfaces"
+      ]
+    },
+    {
+      "front": "What happens during CEF packet forwarding?",
+      "back": "1) Check FIB for destination prefix. 2) Check adjacency table for next-hop MAC. 3) Rewrite destination MAC (next-hop), source MAC (egress interface). 4) Decrement TTL. 5) Recalculate IP checksum. 6) Forward packet. Missing entries punt to CPU.",
+      "tags": [
+        "CEF",
+        "forwarding",
+        "packet-processing"
+      ]
+    },
+    {
+      "front": "What is a 'glean' adjacency in CEF?",
+      "back": "A glean adjacency indicates the next-hop IP is directly connected but the MAC address is unknown. The packet is punted to the CPU to trigger ARP resolution. Once ARP completes, the full CEF entry is created for hardware switching.",
+      "tags": [
+        "CEF",
+        "adjacency",
+        "ARP"
+      ]
+    },
+    {
+      "front": "What is Stateful Switchover (SSO) and Nonstop Forwarding (NSF)?",
+      "back": "SSO synchronizes configuration and state between redundant Route Processors. NSF/NSR maintains CEF entries during RP failover, allowing packet forwarding to continue while the control plane recovers, preventing routing adjacency flaps and traffic loss.",
+      "tags": [
+        "high-availability",
+        "SSO",
+        "NSF",
+        "redundancy"
+      ]
+    },
+    {
+      "front": "How do you verify VLAN configuration?",
+      "back": "show vlan [brief | id <vlan-id> | name <name> | summary]. 'brief' shows VLAN-to-port mapping. 'id/name' filters to specific VLAN. 'summary' shows VLAN counts. Also check 'show interfaces <int> switchport' for port-specific VLAN assignment.",
+      "tags": [
+        "VLAN",
+        "verification",
+        "troubleshooting"
+      ]
+    },
+    {
+      "front": "What is the difference between hardware CEF and software CEF?",
+      "back": "Software CEF: CPU performs all forwarding using FIB/adjacency tables. Hardware CEF: ASICs/NPUs perform forwarding using downloaded CEF structures (dCEF on distributed platforms). Hardware CEF provides much higher packet throughput.",
+      "tags": [
+        "CEF",
+        "hardware",
+        "software",
+        "performance"
+      ]
+    },
+    {
+      "front": "Why does IPv6 use double the TCAM entry size?",
+      "back": "IPv6 addresses are 128 bits versus IPv4's 32 bits, requiring larger TCAM entries for routing and ACL lookups. This means only half as many IPv6 routes or ACL entries can be stored compared to IPv4 in the same TCAM space.",
+      "tags": [
+        "IPv6",
+        "TCAM",
+        "resource-management"
+      ]
+    },
+    {
+      "front": "What is the purpose of the TTL field in IP packets?",
+      "back": "TTL (Time To Live) is a Layer 3 loop prevention mechanism. Each router decrements TTL by 1. If a router receives a packet with TTL=0, it discards the packet and sends an ICMP Time Exceeded message, preventing infinite routing loops.",
+      "tags": [
+        "IP",
+        "TTL",
+        "loop-prevention"
+      ]
+    },
+    {
+      "front": "How do you view IP addresses on a Cisco device?",
+      "back": "IPv4: show ip interface [brief | <interface-id>]. IPv6: show ipv6 interface [brief | <interface-id>]. Use 'brief' for summary. Use CLI parser (| exclude unassigned) to filter out unconfigured interfaces.",
+      "tags": [
+        "verification",
+        "IP-addressing",
+        "troubleshooting"
+      ]
+    },
+    {
+      "front": "What is the Forwarding Information Base (FIB)?",
+      "back": "The FIB is built directly from the routing table and contains next-hop IP addresses for each destination network. It mirrors forwarding information from the RIB and is updated when routing changes occur. CEF uses the FIB for destination prefix-based switching.",
+      "tags": [
+        "CEF",
+        "FIB",
+        "routing"
+      ]
+    },
+    {
+      "front": "What is the adjacency table in CEF?",
+      "back": "The adjacency table (AIB) contains directly connected next-hop IP addresses, their corresponding MAC addresses, and egress interface MAC addresses. Built from ARP and Layer 2 protocol tables, it enables CEF to rewrite packet headers without CPU involvement.",
+      "tags": [
+        "CEF",
+        "adjacency-table",
+        "forwarding"
+      ]
+    },
+    {
+      "front": "What types of packets require process switching (CPU handling)?",
+      "back": "1) Packets sourced/destined to the router (control/routing protocols). 2) Packets too complex for hardware (IP options). 3) Packets requiring additional info (ARP resolution). 4) Packets with incomplete CEF entries (glean adjacency).",
+      "tags": [
+        "process-switching",
+        "CEF",
+        "troubleshooting"
+      ]
+    },
+    {
+      "front": "What is the Routing Information Base (RIB)?",
+      "back": "The RIB is the routing table built from dynamic routing protocols, static routes, and directly connected networks. It contains the best path to each destination. The FIB is derived from the RIB for fast packet forwarding.",
+      "tags": [
+        "routing",
+        "RIB",
+        "CEF"
+      ]
+    },
+    {
+      "front": "How do broadcast domains differ from collision domains?",
+      "back": "Collision domain: segment where devices compete for transmission (reduced by switches). Broadcast domain: all devices that receive broadcast traffic (reduced by routers/Layer 3 boundaries). VLANs create separate broadcast domains on the same switch.",
+      "tags": [
+        "broadcast-domain",
+        "collision-domain",
+        "Layer2",
+        "Layer3"
+      ]
+    },
+    {
+      "front": "What is the purpose of CSMA/CD in Ethernet?",
+      "back": "Carrier Sense Multiple Access/Collision Detect ensures only one device transmits at a time in a collision domain. Devices listen before transmitting and delay if the medium is busy. Required for half-duplex operation; not needed with full-duplex switching.",
+      "tags": [
+        "CSMA-CD",
+        "Ethernet",
+        "collision-domain"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,521 @@
+{
+  "version": 1,
+  "meta": {
+    "deck_title": "CCNP-ENT-ENCOR — Chapter 11",
+    "pdf_path": "/home/ashley/vibes/pdf2flashcard/CCNP-ENT-ENCOR.pdf",
+    "chapter": 11,
+    "pages": [
+      285,
+      328
+    ],
+    "chapter_detection": "toc",
+    "model": "claude-sonnet-4-5-20250929",
+    "created_at": "2026-04-16T20:47:43.234476+00:00",
+    "key_topic_pattern": "(?i)key\\s+topic",
+    "key_topic_excerpt_count": 6,
+    "card_count": 56
+  },
+  "cards": [
+    {
+      "front": "What is an Autonomous System (AS) in BGP?",
+      "back": "A collection of routers under a single organization's control, using one or more IGPs and common metrics to route packets. The AS must appear consistent to external ASs in routing policy.",
+      "tags": [
+        "BGP",
+        "fundamentals",
+        "AS"
+      ]
+    },
+    {
+      "front": "What are the two ranges of private ASNs?",
+      "back": "16-bit range: 64,512–65,535; 32-bit range: 4,200,000,000–4,294,967,294. These can be used internally but must not be exchanged publicly on the Internet.",
+      "tags": [
+        "BGP",
+        "ASN",
+        "private"
+      ]
+    },
+    {
+      "front": "What are the four BGP path attribute classifications?",
+      "back": "1) Well-known mandatory (must be recognized and included), 2) Well-known discretionary (must be recognized, may or may not be included), 3) Optional transitive (can be shared AS to AS), 4) Optional non-transitive (cannot be shared AS to AS).",
+      "tags": [
+        "BGP",
+        "path-attributes"
+      ]
+    },
+    {
+      "front": "How does BGP prevent routing loops?",
+      "back": "BGP uses the AS_Path attribute (well-known mandatory). If a router receives a prefix with its own AS in the AS_Path, it discards the prefix, assuming a loop.",
+      "tags": [
+        "BGP",
+        "loop-prevention",
+        "AS_Path"
+      ]
+    },
+    {
+      "front": "What is an Address Family Identifier (AFI) in MP-BGP?",
+      "back": "An extension that allows BGP to carry NLRI for multiple protocols (IPv4, IPv6, MPLS VPNs). AFI identifies the network protocol; SAFI (subsequent AFI) adds granularity like unicast or multicast.",
+      "tags": [
+        "BGP",
+        "MP-BGP",
+        "AFI",
+        "SAFI"
+      ]
+    },
+    {
+      "front": "Does BGP use hello packets to discover neighbors?",
+      "back": "False. BGP does not use hello packets or dynamic neighbor discovery. Neighbors must be statically configured by IP address.",
+      "tags": [
+        "BGP",
+        "neighbor-discovery"
+      ]
+    },
+    {
+      "front": "What transport protocol and port does BGP use?",
+      "back": "TCP port 179. TCP handles fragmentation, sequencing, reliability (acknowledgment and retransmission).",
+      "tags": [
+        "BGP",
+        "TCP",
+        "port"
+      ]
+    },
+    {
+      "front": "Can BGP sessions be multi-hop?",
+      "back": "True. BGP can form sessions that are directly connected (single-hop) or multiple hops away (multi-hop), using underlying routes (static or IGP) to establish the TCP session.",
+      "tags": [
+        "BGP",
+        "multi-hop",
+        "sessions"
+      ]
+    },
+    {
+      "front": "What is the difference between iBGP and eBGP sessions?",
+      "back": "iBGP: sessions within the same AS or confederation (AD 200). eBGP: sessions between different ASs (AD 20).",
+      "tags": [
+        "BGP",
+        "iBGP",
+        "eBGP",
+        "session-types"
+      ]
+    },
+    {
+      "front": "What are the key behavioral differences of eBGP vs. iBGP?",
+      "back": "eBGP: TTL=1 by default, next-hop modified to source IP, ASN prepended to AS_Path, AS_Path loop check performed. iBGP: TTL=255, allows multi-hop, next-hop not changed by default.",
+      "tags": [
+        "BGP",
+        "eBGP",
+        "behavior"
+      ]
+    },
+    {
+      "front": "What are the four BGP message types?",
+      "back": "1) OPEN (establish adjacency), 2) UPDATE (advertise/withdraw routes), 3) NOTIFICATION (error condition), 4) KEEPALIVE (ensure neighbor is alive).",
+      "tags": [
+        "BGP",
+        "messages"
+      ]
+    },
+    {
+      "front": "What is the default hold time and keepalive interval for BGP on Cisco routers?",
+      "back": "Hold time: 180 seconds. Keepalive interval: 60 seconds (one-third of hold time).",
+      "tags": [
+        "BGP",
+        "timers",
+        "keepalive"
+      ]
+    },
+    {
+      "front": "List the six BGP FSM states in order.",
+      "back": "1) Idle, 2) Connect, 3) Active, 4) OpenSent, 5) OpenConfirm, 6) Established.",
+      "tags": [
+        "BGP",
+        "FSM",
+        "states"
+      ]
+    },
+    {
+      "front": "What command initializes the BGP routing process?",
+      "back": "router bgp as-number",
+      "tags": [
+        "BGP",
+        "configuration",
+        "commands"
+      ]
+    },
+    {
+      "front": "How do you statically configure the BGP router ID?",
+      "back": "Use the command: bgp router-id router-id. This is a best practice to prevent RID changes when interfaces go up/down.",
+      "tags": [
+        "BGP",
+        "configuration",
+        "RID"
+      ]
+    },
+    {
+      "front": "What command identifies a BGP neighbor and its AS?",
+      "back": "neighbor ip-address remote-as as-number",
+      "tags": [
+        "BGP",
+        "configuration",
+        "neighbor"
+      ]
+    },
+    {
+      "front": "Is the IPv4 address family automatically activated by default in IOS?",
+      "back": "False (for exam purposes, treat as requiring explicit activation). Use 'no bgp default ipv4-unicast' to disable auto-activation and require explicit 'neighbor activate' under address-family ipv4.",
+      "tags": [
+        "BGP",
+        "IPv4",
+        "address-family"
+      ]
+    },
+    {
+      "front": "What command activates an address family for a BGP neighbor?",
+      "back": "neighbor ip-address activate (under the address-family configuration mode).",
+      "tags": [
+        "BGP",
+        "configuration",
+        "address-family"
+      ]
+    },
+    {
+      "front": "What command verifies BGP session status and prefix counts?",
+      "back": "show bgp afi safi summary (e.g., show bgp ipv4 unicast summary).",
+      "tags": [
+        "BGP",
+        "verification",
+        "commands"
+      ]
+    },
+    {
+      "front": "What command displays detailed BGP neighbor information including timers and capabilities?",
+      "back": "show bgp afi safi neighbors ip-address",
+      "tags": [
+        "BGP",
+        "verification",
+        "commands"
+      ]
+    },
+    {
+      "front": "How does BGP advertise prefixes using network statements?",
+      "back": "The network statement (network network mask subnet-mask) checks the global RIB for an exact match. If found, the prefix is installed in the Loc-RIB table with appropriate BGP attributes (next-hop 0.0.0.0, origin IGP, weight 32768 for connected).",
+      "tags": [
+        "BGP",
+        "prefix-advertisement",
+        "network-statement"
+      ]
+    },
+    {
+      "front": "What are the three BGP tables used for maintaining prefixes?",
+      "back": "1) Adj-RIB-In (original NLRIs before inbound policies), 2) Loc-RIB (all NLRIs after policies, used for best-path selection), 3) Adj-RIB-Out (NLRIs after outbound policies, per neighbor).",
+      "tags": [
+        "BGP",
+        "tables",
+        "RIB"
+      ]
+    },
+    {
+      "front": "Describe the BGP route processing steps from receipt to advertisement.",
+      "back": "1) Store in Adj-RIB-In, apply inbound policy. 2) Update Loc-RIB, clear Adj-RIB-In. 3) Validity & next-hop check. 4) Best-path selection. 5) Install in global RIB, apply outbound policy, store in Adj-RIB-Out, advertise to peers.",
+      "tags": [
+        "BGP",
+        "route-processing"
+      ]
+    },
+    {
+      "front": "What command displays the BGP Loc-RIB table?",
+      "back": "show bgp afi safi (e.g., show bgp ipv4 unicast). Shows all paths; best path marked with '>'.",
+      "tags": [
+        "BGP",
+        "verification",
+        "commands"
+      ]
+    },
+    {
+      "front": "What do the status codes '*' and '>' mean in the BGP table?",
+      "back": "'*' indicates a valid NLRI. '>' indicates the best path selected by the BGP best-path algorithm.",
+      "tags": [
+        "BGP",
+        "table-fields"
+      ]
+    },
+    {
+      "front": "What command shows routes advertised to a specific BGP neighbor?",
+      "back": "show bgp afi safi neighbor ip-address advertised-routes (displays the Adj-RIB-Out table for that neighbor).",
+      "tags": [
+        "BGP",
+        "verification",
+        "commands"
+      ]
+    },
+    {
+      "front": "What are the two techniques for BGP route summarization?",
+      "back": "1) Static: Create a static route to Null0 and advertise with a network statement (always advertised). 2) Dynamic: Use aggregate-address command; summary created only when component routes exist in BGP table.",
+      "tags": [
+        "BGP",
+        "summarization",
+        "techniques"
+      ]
+    },
+    {
+      "front": "What is the command for dynamic BGP route aggregation?",
+      "back": "aggregate-address network subnet-mask [summary-only] [as-set] (IPv4) or aggregate-address prefix/prefix-length [summary-only] [as-set] (IPv6).",
+      "tags": [
+        "BGP",
+        "summarization",
+        "commands"
+      ]
+    },
+    {
+      "front": "What does the 'summary-only' keyword do in the aggregate-address command?",
+      "back": "It suppresses advertisement of the component (more-specific) network prefixes, advertising only the aggregate route. Without it, both aggregate and component routes are advertised.",
+      "tags": [
+        "BGP",
+        "summarization",
+        "summary-only"
+      ]
+    },
+    {
+      "front": "What is the atomic aggregate attribute?",
+      "back": "An attribute set on an aggregated route to indicate that path information (AS_Path, MED, communities) has been lost during aggregation. It signals incomplete path data.",
+      "tags": [
+        "BGP",
+        "atomic-aggregate",
+        "summarization"
+      ]
+    },
+    {
+      "front": "What does the 'as-set' keyword do in route aggregation?",
+      "back": "It preserves AS_Path information from component routes by copying them into an AS_SET (displayed in brackets). The AS_SET counts as one hop. Prevents path attribute loss but can cause loops if not carefully managed.",
+      "tags": [
+        "BGP",
+        "summarization",
+        "as-set"
+      ]
+    },
+    {
+      "front": "What is Multiprotocol BGP (MP-BGP)?",
+      "back": "An extension (RFC 2858/4760) that allows BGP to carry NLRI for multiple protocols (IPv4, IPv6, MPLS VPNs) using AFI/SAFI. Uses new optional non-transitive attributes: MP_REACH_NLRI and MP_UNREACH_NLRI.",
+      "tags": [
+        "BGP",
+        "MP-BGP",
+        "IPv6"
+      ]
+    },
+    {
+      "front": "What AFI and SAFI values represent IPv4 unicast and IPv6 unicast?",
+      "back": "IPv4 unicast: AFI=1, SAFI=1. IPv6 unicast: AFI=2, SAFI=1.",
+      "tags": [
+        "BGP",
+        "AFI",
+        "SAFI",
+        "IPv6"
+      ]
+    },
+    {
+      "front": "Must the IPv6 address family be initialized to establish a BGP session with IPv6 addressing?",
+      "back": "True. The IPv6 address family must be explicitly initialized and the neighbor activated under address-family ipv6 for IPv6 route exchange.",
+      "tags": [
+        "BGP",
+        "IPv6",
+        "address-family"
+      ]
+    },
+    {
+      "front": "What is the recommended method for BGP peering with IPv6?",
+      "back": "Use unique global unicast addresses. Link-local addresses can be used but introduce risk if hardware changes (MAC address changes, causing new link-local address and session failure).",
+      "tags": [
+        "BGP",
+        "IPv6",
+        "peering"
+      ]
+    },
+    {
+      "front": "How do you configure BGP to advertise IPv6 networks?",
+      "back": "Under 'address-family ipv6', use 'network prefix/prefix-length' or 'redistribute connected' (or other protocols). Activate the neighbor with 'neighbor ipv6-address activate'.",
+      "tags": [
+        "BGP",
+        "IPv6",
+        "configuration"
+      ]
+    },
+    {
+      "front": "What command verifies IPv6 BGP neighbor capabilities?",
+      "back": "show bgp ipv6 unicast neighbors ipv6-address. Check for 'Address family IPv6 Unicast: advertised and received'.",
+      "tags": [
+        "BGP",
+        "IPv6",
+        "verification"
+      ]
+    },
+    {
+      "front": "What does an unspecified address (::) as next-hop in the IPv6 BGP table indicate?",
+      "back": "The local router is generating/originating the prefix. Weight 32768 also indicates local origination.",
+      "tags": [
+        "BGP",
+        "IPv6",
+        "next-hop"
+      ]
+    },
+    {
+      "front": "How is IPv6 summarization configured in BGP?",
+      "back": "Use 'aggregate-address prefix/prefix-length [summary-only] [as-set]' under address-family ipv6. Same logic as IPv4 but with IPv6 prefix notation.",
+      "tags": [
+        "BGP",
+        "IPv6",
+        "summarization"
+      ]
+    },
+    {
+      "front": "When summarizing IPv6 prefixes, how do you determine the summary prefix length?",
+      "back": "Convert hex values to binary, determine the number of bits needed to cover the range, and adjust the prefix length accordingly. Remember hex digits represent 4 bits each.",
+      "tags": [
+        "BGP",
+        "IPv6",
+        "summarization"
+      ]
+    },
+    {
+      "front": "What command displays the IPv6 BGP table?",
+      "back": "show bgp ipv6 unicast",
+      "tags": [
+        "BGP",
+        "IPv6",
+        "verification",
+        "commands"
+      ]
+    },
+    {
+      "front": "What command shows IPv6 BGP routes in the global routing table?",
+      "back": "show ipv6 route bgp",
+      "tags": [
+        "BGP",
+        "IPv6",
+        "verification",
+        "commands"
+      ]
+    },
+    {
+      "front": "What is the purpose of the 'no bgp default ipv4-unicast' command?",
+      "back": "Disables automatic activation of the IPv4 address family, requiring explicit 'neighbor activate' under address-family ipv4. Ensures consistent configuration across all address families.",
+      "tags": [
+        "BGP",
+        "configuration",
+        "best-practice"
+      ]
+    },
+    {
+      "front": "Why should you avoid redistributing BGP into an IGP?",
+      "back": "BGP can handle large-scale routing (780,000+ prefixes). IGPs cannot scale to that level and may experience instability with fewer than 20,000 routes. Redistribution can cause routing churn and resource exhaustion.",
+      "tags": [
+        "BGP",
+        "redistribution",
+        "design"
+      ]
+    },
+    {
+      "front": "What is the default TTL for eBGP packets, and why?",
+      "back": "TTL=1 by default. This ensures eBGP sessions are only formed with directly connected neighbors unless explicitly configured for multi-hop.",
+      "tags": [
+        "BGP",
+        "eBGP",
+        "TTL"
+      ]
+    },
+    {
+      "front": "What is the default TTL for iBGP packets?",
+      "back": "TTL=255, allowing multi-hop iBGP sessions across the AS.",
+      "tags": [
+        "BGP",
+        "iBGP",
+        "TTL"
+      ]
+    },
+    {
+      "front": "What is the BGP RID selection order if not statically configured?",
+      "back": "1) Highest IP on any up loopback interface. 2) If no loopback, highest IP on any active up interface when BGP process initializes.",
+      "tags": [
+        "BGP",
+        "RID",
+        "selection"
+      ]
+    },
+    {
+      "front": "What happens when the BGP router ID changes?",
+      "back": "All BGP sessions reset and must be reestablished. This is why static RID configuration is a best practice.",
+      "tags": [
+        "BGP",
+        "RID",
+        "impact"
+      ]
+    },
+    {
+      "front": "What is the purpose of the Null0 discard route created by BGP aggregation?",
+      "back": "Loop prevention. If a packet arrives for a component route that doesn't exist, the router discards it rather than forwarding based on a less-specific route that might loop back.",
+      "tags": [
+        "BGP",
+        "summarization",
+        "Null0"
+      ]
+    },
+    {
+      "front": "What command shows all BGP path attributes for a specific prefix?",
+      "back": "show bgp afi safi network (e.g., show bgp ipv4 unicast 10.1.1.0). Use 'show bgp afi safi detail' for all prefixes with full attributes.",
+      "tags": [
+        "BGP",
+        "verification",
+        "commands"
+      ]
+    },
+    {
+      "front": "What is the origin code 'i' in the BGP table?",
+      "back": "IGP origin. The route was advertised into BGP via a network statement.",
+      "tags": [
+        "BGP",
+        "origin-code"
+      ]
+    },
+    {
+      "front": "What is the origin code '?' in the BGP table?",
+      "back": "Incomplete origin. The route was redistributed into BGP from another protocol or source.",
+      "tags": [
+        "BGP",
+        "origin-code"
+      ]
+    },
+    {
+      "front": "What does the 's' status code mean in the BGP table?",
+      "back": "Suppressed. The route is in the Loc-RIB but not advertised to peers (typically due to 'summary-only' aggregation).",
+      "tags": [
+        "BGP",
+        "status-code"
+      ]
+    },
+    {
+      "front": "What is the weight attribute in BGP?",
+      "back": "A Cisco-proprietary, locally significant attribute used in best-path selection. Default is 0 for learned routes, 32768 for locally originated routes. Higher weight is preferred.",
+      "tags": [
+        "BGP",
+        "weight",
+        "path-attribute"
+      ]
+    },
+    {
+      "front": "What is the MED (Multi-Exit Discriminator) attribute?",
+      "back": "An optional non-transitive BGP path attribute used to influence inbound traffic from a neighboring AS. Lower MED is preferred. Carried from IGP metric when redistributing.",
+      "tags": [
+        "BGP",
+        "MED",
+        "path-attribute"
+      ]
+    },
+    {
+      "front": "What is Local Preference in BGP?",
+      "back": "A well-known discretionary attribute used within an AS (iBGP) to influence outbound traffic. Higher local preference is preferred. Default is 100.",
+      "tags": [
+        "BGP",
+        "local-preference",
+        "path-attribute"
+      ]
+    }
+  ]
+}

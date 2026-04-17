@@ -1,0 +1,366 @@
+{
+  "version": 1,
+  "meta": {
+    "deck_title": "CCNP-ENT-ENCOR — Chapter 2",
+    "pdf_path": "/home/ashley/vibes/pdf2flashcard/CCNP-ENT-ENCOR.pdf",
+    "chapter": 2,
+    "pages": [
+      79,
+      100
+    ],
+    "chapter_detection": "toc",
+    "model": "claude-sonnet-4-5-20250929",
+    "created_at": "2026-04-14T00:11:28.564138+00:00",
+    "key_topic_pattern": "(?i)key\\s+topic",
+    "key_topic_excerpt_count": 5,
+    "card_count": 40
+  },
+  "cards": [
+    {
+      "front": "What are the three 802.1D STP port types?",
+      "back": "Root port (RP) - connects to root bridge or upstream switch; Designated port (DP) - receives and forwards BPDUs to other switches; Blocking port - not forwarding traffic due to STP calculations.",
+      "tags": [
+        "STP",
+        "802.1D",
+        "port-types"
+      ]
+    },
+    {
+      "front": "What are the five 802.1D STP port states in order?",
+      "back": "Disabled (administratively off), Blocking (enabled but not forwarding), Listening (can send/receive BPDUs only), Learning (modifies MAC table but doesn't forward), Forwarding (forwards all traffic).",
+      "tags": [
+        "STP",
+        "802.1D",
+        "port-states"
+      ]
+    },
+    {
+      "front": "How long does 802.1D STP take to transition a port to forwarding state using default timers?",
+      "back": "Approximately 30 seconds (15 seconds listening + 15 seconds learning).",
+      "tags": [
+        "STP",
+        "802.1D",
+        "timers"
+      ]
+    },
+    {
+      "front": "What are the two types of BPDUs in STP?",
+      "back": "Configuration BPDU (identifies root bridge, root ports, designated ports, blocking ports) and Topology Change Notification (TCN) BPDU (communicates Layer 2 topology changes).",
+      "tags": [
+        "STP",
+        "BPDU"
+      ]
+    },
+    {
+      "front": "What is the root bridge in STP?",
+      "back": "The most important switch in the Layer 2 topology; all its ports are designated ports in forwarding state. It is the top of the spanning tree for all path calculations.",
+      "tags": [
+        "STP",
+        "root-bridge"
+      ]
+    },
+    {
+      "front": "What criteria determine STP root bridge election?",
+      "back": "Lowest bridge priority (system priority + system ID extension) wins. If tied, lowest system MAC address wins.",
+      "tags": [
+        "STP",
+        "root-bridge",
+        "election"
+      ]
+    },
+    {
+      "front": "What is the default STP system priority value?",
+      "back": "32,768. The actual priority in BPDUs is this value plus the system ID extension (VLAN number).",
+      "tags": [
+        "STP",
+        "priority"
+      ]
+    },
+    {
+      "front": "What is the STP root path cost?",
+      "back": "The combined cost for a specific path toward the root switch. It is the sum of all interface costs along the path to the root bridge.",
+      "tags": [
+        "STP",
+        "path-cost"
+      ]
+    },
+    {
+      "front": "What are the default 802.1D short-mode STP costs for 10 Mbps, 100 Mbps, 1 Gbps, and 10 Gbps links?",
+      "back": "10 Mbps = 100, 100 Mbps = 19, 1 Gbps = 4, 10 Gbps = 2.",
+      "tags": [
+        "STP",
+        "path-cost",
+        "interface-cost"
+      ]
+    },
+    {
+      "front": "What is the default STP Max Age timer and what is its purpose?",
+      "back": "20 seconds. It is the maximum time a bridge port saves its BPDU information. If a switch loses contact with the BPDU source, it assumes the BPDU is valid for the Max Age duration.",
+      "tags": [
+        "STP",
+        "timers",
+        "max-age"
+      ]
+    },
+    {
+      "front": "What is the default STP hello time?",
+      "back": "2 seconds. This is the interval at which BPDUs are advertised out of a port.",
+      "tags": [
+        "STP",
+        "timers",
+        "hello-time"
+      ]
+    },
+    {
+      "front": "What is the default STP forward delay and what is it used for?",
+      "back": "15 seconds. It is the amount of time a port stays in listening and learning states.",
+      "tags": [
+        "STP",
+        "timers",
+        "forward-delay"
+      ]
+    },
+    {
+      "front": "What is the order of criteria for selecting a root port (RP) in STP?",
+      "back": "1) Lowest path cost, 2) Lowest system priority of advertising switch, 3) Lowest system MAC of advertising switch, 4) Lowest port priority from advertising switch, 5) Lowest port number from advertising switch.",
+      "tags": [
+        "STP",
+        "root-port",
+        "election"
+      ]
+    },
+    {
+      "front": "What happens when a switch receives a Topology Change Notification (TCN) BPDU?",
+      "back": "The switch sends an acknowledgment and forwards the TCN out its root port toward the root bridge. The root bridge then floods a configuration BPDU with the Topology Change flag set.",
+      "tags": [
+        "STP",
+        "TCN",
+        "topology-change"
+      ]
+    },
+    {
+      "front": "How do switches react when they receive a configuration BPDU with the Topology Change flag set?",
+      "back": "They change their MAC address aging timer to the forward delay timer (default 15 seconds) to flush out old MAC addresses while maintaining entries for actively communicating devices.",
+      "tags": [
+        "STP",
+        "TCN",
+        "topology-change"
+      ]
+    },
+    {
+      "front": "What command shows the root bridge identifier, root path cost, and root port for each VLAN?",
+      "back": "show spanning-tree root",
+      "tags": [
+        "STP",
+        "commands",
+        "verification"
+      ]
+    },
+    {
+      "front": "What command displays detailed STP information including topology change count and time since last change?",
+      "back": "show spanning-tree [vlan vlan-id] detail",
+      "tags": [
+        "STP",
+        "commands",
+        "troubleshooting"
+      ]
+    },
+    {
+      "front": "What are the three RSTP (802.1W) port states?",
+      "back": "Discarding (combines disabled, blocking, and listening), Learning (modifies MAC table but doesn't forward), Forwarding (forwards all traffic and updates MAC table).",
+      "tags": [
+        "RSTP",
+        "802.1W",
+        "port-states"
+      ]
+    },
+    {
+      "front": "What are the four RSTP port roles?",
+      "back": "Root port (RP) - connects to root/upstream switch; Designated port (DP) - forwards frames to other switches; Alternate port - provides alternate path to root; Backup port - provides link redundancy to current root.",
+      "tags": [
+        "RSTP",
+        "port-roles"
+      ]
+    },
+    {
+      "front": "What are the three RSTP port types?",
+      "back": "Edge port (connects to hosts, portfast enabled), Root port (best path to root bridge), Point-to-point port (connects to another RSTP switch with full duplex).",
+      "tags": [
+        "RSTP",
+        "port-types"
+      ]
+    },
+    {
+      "front": "How does RSTP achieve faster convergence than 802.1D STP?",
+      "back": "RSTP uses a synchronization process with proposal/agreement handshakes between switches. Inferior switches move non-edge ports to discarding, send agreement to superior switch, then move root port to forwarding immediately.",
+      "tags": [
+        "RSTP",
+        "convergence"
+      ]
+    },
+    {
+      "front": "What happens if an RSTP switch does not receive an acknowledgment to its proposal?",
+      "back": "The RSTP switch must default to 802.1D behaviors to prevent a forwarding loop.",
+      "tags": [
+        "RSTP",
+        "backward-compatibility"
+      ]
+    },
+    {
+      "front": "What is the total convergence time for an indirect link failure in 802.1D STP?",
+      "back": "52 seconds: 20 seconds Max Age timer + 2 seconds for BPDU advertisement + 15 seconds listening + 15 seconds learning.",
+      "tags": [
+        "STP",
+        "convergence",
+        "troubleshooting"
+      ]
+    },
+    {
+      "front": "What command sets the STP max age timer for a VLAN?",
+      "back": "spanning-tree vlan vlan-id max-age maxage",
+      "tags": [
+        "STP",
+        "commands",
+        "configuration"
+      ]
+    },
+    {
+      "front": "What command sets the STP hello interval for a VLAN?",
+      "back": "spanning-tree vlan vlan-id hello-time hello-time",
+      "tags": [
+        "STP",
+        "commands",
+        "configuration"
+      ]
+    },
+    {
+      "front": "What command sets the STP forward delay for a VLAN?",
+      "back": "spanning-tree vlan vlan-id forward-time forward-time",
+      "tags": [
+        "STP",
+        "commands",
+        "configuration"
+      ]
+    },
+    {
+      "front": "What command shows STP state for only a specific interface across all VLANs?",
+      "back": "show spanning-tree interface interface-id [detail]",
+      "tags": [
+        "STP",
+        "commands",
+        "verification"
+      ]
+    },
+    {
+      "front": "What does the system ID extension represent in STP?",
+      "back": "A 12-bit value that indicates the VLAN that the BPDU correlates to. It is combined with the system priority to form the bridge priority.",
+      "tags": [
+        "STP",
+        "bridge-id"
+      ]
+    },
+    {
+      "front": "What is the difference between short-mode and long-mode STP path cost?",
+      "back": "Short-mode uses 16-bit values with 20 Gbps reference (default). Long-mode uses 32-bit values with 20 Tbps reference. Enable long-mode with: spanning-tree pathcost method long",
+      "tags": [
+        "STP",
+        "path-cost",
+        "configuration"
+      ]
+    },
+    {
+      "front": "What destination MAC address do BPDUs use?",
+      "back": "01:80:c2:00:00:00",
+      "tags": [
+        "STP",
+        "BPDU"
+      ]
+    },
+    {
+      "front": "What are the main STP iterations mentioned in the chapter?",
+      "back": "802.1D (original), PVST (Per-VLAN Spanning Tree), PVST+ (Per-VLAN Spanning Tree Plus), 802.1W RSTP (Rapid Spanning Tree Protocol), 802.1S MST (Multiple Spanning Tree Protocol).",
+      "tags": [
+        "STP",
+        "versions"
+      ]
+    },
+    {
+      "front": "In a direct link failure scenario where the root bridge loses connectivity to a non-root switch, what is the convergence time?",
+      "back": "30 seconds: the non-root switch waits for Max Age timer (or hears from root again), then transitions through listening (15 sec) and learning (15 sec) states.",
+      "tags": [
+        "STP",
+        "convergence",
+        "troubleshooting"
+      ]
+    },
+    {
+      "front": "What logic determines which designated port moves to blocking when two non-root switches connect?",
+      "back": "1) Switch with lower path cost to root forwards (higher blocks), 2) If tied, switch with lower system priority forwards, 3) If tied, switch with lower system MAC forwards, 4) If same switch, use port priority/number.",
+      "tags": [
+        "STP",
+        "blocking-port",
+        "election"
+      ]
+    },
+    {
+      "front": "What is a P2P edge port type in STP output?",
+      "back": "A point-to-point port that has portfast enabled, indicating it connects to an end host device.",
+      "tags": [
+        "STP",
+        "port-types",
+        "portfast"
+      ]
+    },
+    {
+      "front": "What does *TYPE_Inc indicate in the show spanning-tree output?",
+      "back": "A port configuration mismatch between the Catalyst switch and the connected switch. Common issues are incorrect port type or port mode (access vs trunk) misconfiguration.",
+      "tags": [
+        "STP",
+        "troubleshooting"
+      ]
+    },
+    {
+      "front": "Why does flushing the MAC address table during a topology change temporarily increase unknown unicast flooding?",
+      "back": "Because switches must relearn MAC addresses, they flood frames for unknown destinations until the MAC table is rebuilt, which can impact hosts due to CSMA/CD behavior.",
+      "tags": [
+        "STP",
+        "topology-change",
+        "MAC-table"
+      ]
+    },
+    {
+      "front": "What key STP terms are listed in the chapter's exam preparation section?",
+      "back": "BPDU, configuration BPDU, hello time, designated port (DP), forward delay, local bridge identifier, Max Age, root bridge, root bridge identifier, root path cost, root port, system priority, system ID extension, TCN.",
+      "tags": [
+        "STP",
+        "terminology"
+      ]
+    },
+    {
+      "front": "How can you verify which VLANs are participating in STP on a trunk interface?",
+      "back": "Use: show spanning-tree interface interface-id [detail]. This shows STP state for all VLANs on that interface. Check trunk configuration if VLANs are missing from allowed list.",
+      "tags": [
+        "STP",
+        "verification",
+        "trunking"
+      ]
+    },
+    {
+      "front": "What happens when RSTP switches first connect and establish a handshake?",
+      "back": "They verify point-to-point link (full duplex), exchange proposals to be DP, determine superior/inferior switch, inferior marks port as RP and blocks non-edge ports, sends agreement, then moves RP to forwarding.",
+      "tags": [
+        "RSTP",
+        "synchronization",
+        "convergence"
+      ]
+    },
+    {
+      "front": "Why must RSTP ports be full duplex to use rapid convergence?",
+      "back": "Full-duplex links ensure only two devices on a segment (no hubs). Half-duplex indicates multi-access segments (like hubs), which require traditional 802.1D forwarding to prevent loops.",
+      "tags": [
+        "RSTP",
+        "requirements"
+      ]
+    }
+  ]
+}

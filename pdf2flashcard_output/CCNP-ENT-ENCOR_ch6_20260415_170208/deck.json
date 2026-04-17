@@ -1,0 +1,282 @@
+{
+  "version": 1,
+  "meta": {
+    "deck_title": "CCNP-ENT-ENCOR — Chapter 6",
+    "pdf_path": "/home/ashley/vibes/pdf2flashcard/CCNP-ENT-ENCOR.pdf",
+    "chapter": 6,
+    "pages": [
+      167,
+      192
+    ],
+    "chapter_detection": "toc",
+    "model": "claude-sonnet-4-5-20250929",
+    "created_at": "2026-04-15T17:03:10.605080+00:00",
+    "key_topic_pattern": "(?i)key\\s+topic",
+    "key_topic_excerpt_count": 6,
+    "card_count": 30
+  },
+  "cards": [
+    {
+      "front": "What are the two main categories of dynamic routing protocols based on their scope?",
+      "back": "Interior Gateway Protocols (IGPs) - designed for routing within an autonomous system (e.g., RIP, EIGRP, OSPF, IS-IS). Exterior Gateway Protocols (EGPs) - route between autonomous systems (e.g., BGP).",
+      "tags": [
+        "routing-protocols",
+        "IGP",
+        "EGP"
+      ]
+    },
+    {
+      "front": "How does a distance vector routing protocol view the network?",
+      "back": "Distance vector protocols advertise routes as vectors: distance (metric/cost like hop count) and vector (next-hop router IP). Routers store received information in a local database and advertise from their own perspective, without a complete network map.",
+      "tags": [
+        "distance-vector",
+        "routing-algorithms"
+      ]
+    },
+    {
+      "front": "What algorithm does EIGRP use and what makes it 'enhanced'?",
+      "back": "EIGRP uses the Diffusing Update Algorithm (DUAL). Enhancements include: rapid convergence, incremental updates (not periodic full tables), hello-based neighbor relationships, advanced metrics (bandwidth, delay, reliability, load, MTU), and unequal-cost load balancing.",
+      "tags": [
+        "EIGRP",
+        "DUAL",
+        "enhanced-distance-vector"
+      ]
+    },
+    {
+      "front": "Why is EIGRP sometimes called a hybrid routing protocol?",
+      "back": "EIGRP has characteristics of both distance vector (advertises routes to neighbors) and link-state protocols (uses hellos, forms neighbor relationships, uses advanced metrics beyond hop count).",
+      "tags": [
+        "EIGRP",
+        "hybrid-protocol"
+      ]
+    },
+    {
+      "front": "How do link-state routing protocols build their view of the network?",
+      "back": "Link-state protocols (OSPF, IS-IS) advertise link state and metrics for all connected links to every router. Each router stores this in a link-state database (LSDB), creating a synchronized, identical network map. Routers then run Dijkstra SPF algorithm to calculate best paths.",
+      "tags": [
+        "link-state",
+        "OSPF",
+        "IS-IS",
+        "LSDB"
+      ]
+    },
+    {
+      "front": "What is the primary loop-prevention mechanism in path vector protocols like BGP?",
+      "back": "BGP maintains an AS_Path attribute listing every autonomous system the route advertisement has traversed. If a router receives an advertisement containing its own AS in the AS_Path, it rejects the route to prevent loops.",
+      "tags": [
+        "BGP",
+        "path-vector",
+        "AS_Path",
+        "loop-prevention"
+      ]
+    },
+    {
+      "front": "What are the three criteria for path selection in order of priority?",
+      "back": "1. Prefix length (longest match wins), 2. Administrative Distance (lower is better), 3. Metric (lower is typically better, protocol-specific).",
+      "tags": [
+        "path-selection",
+        "prefix-length",
+        "administrative-distance",
+        "metric"
+      ]
+    },
+    {
+      "front": "What is the longest match rule in routing?",
+      "back": "When multiple routes match a destination, the route with the longest prefix length (most specific subnet mask) is always preferred. For example, /28 is preferred over /26, which is preferred over /24.",
+      "tags": [
+        "longest-match",
+        "prefix-length",
+        "path-selection"
+      ]
+    },
+    {
+      "front": "What is Administrative Distance (AD) and when is it used?",
+      "back": "AD is a rating of trustworthiness of a routing information source (0-255, lower is better). It's used when multiple routing protocols advertise the same prefix (same prefix length) to determine which route enters the RIB.",
+      "tags": [
+        "administrative-distance",
+        "RIB"
+      ]
+    },
+    {
+      "front": "What are the default Administrative Distances for: Connected, Static, EIGRP internal, OSPF, and eBGP?",
+      "back": "Connected: 0, Static: 1, eBGP: 20, EIGRP internal: 90, OSPF: 110, IS-IS: 115, RIP: 120, EIGRP external: 170, iBGP: 200.",
+      "tags": [
+        "administrative-distance",
+        "default-values"
+      ]
+    },
+    {
+      "front": "What is Equal-Cost Multipathing (ECMP)?",
+      "back": "ECMP is when a routing protocol identifies multiple best paths with identical metrics to a destination and installs all paths (up to the maximum allowed) into the RIB, providing load sharing across all links. Supported by RIP, EIGRP, OSPF, and IS-IS.",
+      "tags": [
+        "ECMP",
+        "load-balancing",
+        "multipathing"
+      ]
+    },
+    {
+      "front": "What is unequal-cost load balancing and which protocol supports it?",
+      "back": "Unequal-cost load balancing allows installation of multiple routes with different path metrics. EIGRP supports this (not enabled by default). Traffic is distributed based on the ratio of path metrics.",
+      "tags": [
+        "unequal-cost",
+        "load-balancing",
+        "EIGRP"
+      ]
+    },
+    {
+      "front": "What is a directly attached static route and what is its syntax?",
+      "back": "A static route that references only the outbound interface (no next-hop IP). Syntax: ip route network subnet-mask next-hop-interface-id. Best for point-to-point links; not recommended for Ethernet (causes ARP issues).",
+      "tags": [
+        "static-routes",
+        "directly-attached"
+      ]
+    },
+    {
+      "front": "What is a recursive static route and what is its requirement?",
+      "back": "A static route specifying the next-hop IP address (not interface). Syntax: ip route network subnet-mask next-hop-ip. Requires the next-hop address to exist in the routing table (cannot use default route 0.0.0.0/0 for resolution).",
+      "tags": [
+        "static-routes",
+        "recursive"
+      ]
+    },
+    {
+      "front": "What is a fully specified static route and when should it be used?",
+      "back": "A static route with both outbound interface and next-hop IP. Syntax: ip route network subnet-mask interface-id next-hop-ip. Prevents recursive lookup issues and ARP problems. Recommended for Ethernet links to avoid unintentional forwarding paths.",
+      "tags": [
+        "static-routes",
+        "fully-specified"
+      ]
+    },
+    {
+      "front": "What is a floating static route and what is its use case?",
+      "back": "A static route configured with an AD higher than the primary route (default is 1). Used for backup connectivity; installed in RIB only when the primary route is withdrawn. Common for backup paths when using dynamic routing protocols.",
+      "tags": [
+        "static-routes",
+        "floating-static",
+        "backup"
+      ]
+    },
+    {
+      "front": "What is a static null route and why is it used?",
+      "back": "A static route pointing to the Null0 interface (virtual interface that drops all traffic). Used to prevent routing loops by dropping packets for summarized address ranges that don't have more specific routes. Syntax: ip route network subnet-mask Null0.",
+      "tags": [
+        "static-routes",
+        "null-route",
+        "loop-prevention"
+      ]
+    },
+    {
+      "front": "How do you configure an IPv6 static route?",
+      "back": "First enable IPv6 routing: ipv6 unicast-routing. Then: ipv6 route network/prefix-length {next-hop-interface-id | [next-hop-interface-id] next-hop-ipv6-address}. If using link-local next-hop, must be fully specified.",
+      "tags": [
+        "IPv6",
+        "static-routes"
+      ]
+    },
+    {
+      "front": "What is Virtual Routing and Forwarding (VRF)?",
+      "back": "VRF creates separate virtual routers on a physical router. Each VRF has isolated interfaces, routing tables, and forwarding tables. Allows overlapping IP addresses, increases security, and provides segmentation without encryption. Works with both IPv4 and IPv6.",
+      "tags": [
+        "VRF",
+        "virtualization"
+      ]
+    },
+    {
+      "front": "What are the steps to create and assign a VRF instance to an interface?",
+      "back": "1. vrf definition vrf-name, 2. address-family {ipv4|ipv6}, 3. interface interface-id, 4. vrf forwarding vrf-name, 5. Configure IP address (ip address or ipv6 address).",
+      "tags": [
+        "VRF",
+        "configuration"
+      ]
+    },
+    {
+      "front": "How do you view the routing table for a specific VRF instance?",
+      "back": "Use the command: show ip route vrf vrf-name (for IPv4) or show ipv6 route vrf vrf-name (for IPv6). The global routing table is viewed with show ip route (without vrf keyword).",
+      "tags": [
+        "VRF",
+        "verification",
+        "show-commands"
+      ]
+    },
+    {
+      "front": "What troubleshooting tools benefit from using routing protocols over Layer 2 technologies in VRF scenarios?",
+      "back": "Routing protocols in VRF provide improved network convergence times, dynamic traffic load sharing, and enable troubleshooting tools such as ping and traceroute across VRF instances.",
+      "tags": [
+        "VRF",
+        "troubleshooting",
+        "routing-protocols"
+      ]
+    },
+    {
+      "front": "Compare distance vector vs. link-state routing in terms of network view and resource usage.",
+      "back": "Distance vector: Routers know direction and distance to destinations (no complete map), lower CPU/memory requirements, more prone to loops. Link-state: Complete network map via synchronized LSDB, higher CPU/memory requirements, better path decisions, less prone to loops.",
+      "tags": [
+        "distance-vector",
+        "link-state",
+        "comparison"
+      ]
+    },
+    {
+      "front": "What happens when a router receives route advertisements for the same prefix from multiple routing protocols?",
+      "back": "Each protocol calculates its best path and presents it to the RIB with AD and metric. The RIB compares AD values and installs the route with the lowest AD. Rejected protocols retain their routes and are notified if the installed route fails.",
+      "tags": [
+        "RIB",
+        "administrative-distance",
+        "route-installation"
+      ]
+    },
+    {
+      "front": "What is the order of processing from a router when selecting routes?",
+      "back": "The routing protocol first selects its best path using its own algorithm/metric, then presents that route to the RIB. The RIB then compares routes from different protocols using AD. This means a protocol might present a route with higher AD (e.g., iBGP AD 200) if that's its best path.",
+      "tags": [
+        "route-selection",
+        "RIB",
+        "order-of-processing"
+      ]
+    },
+    {
+      "front": "What are the key terms related to static routing covered in Chapter 6?",
+      "back": "Administrative distance, directly attached static route, recursive static route, fully specified static route, floating static route, static null route, distance vector routing protocol, enhanced distance vector routing protocol, link-state routing protocol, path vector routing protocol, prefix length, equal-cost multipathing, unequal-cost load balancing.",
+      "tags": [
+        "static-routes",
+        "key-terms"
+      ]
+    },
+    {
+      "front": "What is the difference between iBGP and eBGP?",
+      "back": "iBGP (interior BGP) exchanges routes within the same autonomous system (AD 200). eBGP (exterior BGP) exchanges routes between different autonomous systems (AD 20). BGP is primarily an EGP but can function as an IGP when used internally.",
+      "tags": [
+        "BGP",
+        "iBGP",
+        "eBGP"
+      ]
+    },
+    {
+      "front": "Why should you avoid configuring a directly attached static route to an Ethernet interface?",
+      "back": "On Ethernet interfaces (which use ARP), the router must perform ARP for every destination matching the static route, consuming CPU and memory. This can cause system instability depending on prefix size and lookup volume. Use fully specified static routes instead.",
+      "tags": [
+        "static-routes",
+        "directly-attached",
+        "troubleshooting"
+      ]
+    },
+    {
+      "front": "What command syntax is used to configure a floating static route?",
+      "back": "ip route network subnet-mask {interface-id | next-hop-ip} AD-value. The AD-value (1-255) must be higher than the primary route's AD. Example: ip route 10.22.22.0 255.255.255.0 Serial1/0 210.",
+      "tags": [
+        "static-routes",
+        "floating-static",
+        "configuration"
+      ]
+    },
+    {
+      "front": "How does EIGRP avoid the bandwidth limitation issue that distance vector protocols like RIP have?",
+      "back": "EIGRP uses bandwidth and delay (plus reliability, load, MTU) instead of just hop count. This allows it to avoid low-bandwidth paths (e.g., 64 Kbps serial) in favor of higher-bandwidth paths, even if the hop count is greater.",
+      "tags": [
+        "EIGRP",
+        "metrics",
+        "bandwidth"
+      ]
+    }
+  ]
+}

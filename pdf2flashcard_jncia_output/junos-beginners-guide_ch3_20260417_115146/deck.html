@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Flashcards — junos-beginners-guide — Chapter 3</title>
+  <style>
+    :root {
+      font-family: system-ui, sans-serif;
+      background: #12141a;
+      color: #e8eaef;
+    }
+    body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; align-items: center;
+      padding: 1rem; box-sizing: border-box; }
+    h1 { font-size: 1rem; font-weight: 600; opacity: 0.85; margin: 0 0 0.75rem; text-align: center; }
+    .bar { width: min(720px, 100%); display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 0.5rem; gap: 0.5rem; flex-wrap: wrap; }
+    button {
+      background: #2a3142; color: #e8eaef; border: 1px solid #3d4659; border-radius: 8px;
+      padding: 0.45rem 0.9rem; cursor: pointer; font-size: 0.9rem;
+    }
+    button:hover { background: #343d52; }
+    .card-wrap {
+      width: min(720px, 100%); flex: 1 1 auto; display: flex; align-items: center; justify-content: center;
+      perspective: 1200px; min-height: min(300px, 36vh);
+    }
+    .card-wrap.has-figure {
+      min-height: clamp(380px, 82vh, 900px);
+      align-items: stretch;
+    }
+    .card {
+      width: 100%; min-height: min(240px, 32vh); position: relative; cursor: pointer;
+      transform-style: preserve-3d; transition: transform 0.35s ease;
+      align-self: center;
+    }
+    .card-wrap.has-figure .card {
+      min-height: clamp(340px, 74vh, 820px);
+      align-self: stretch;
+      max-width: 720px;
+    }
+    .card.flipped { transform: rotateY(180deg); }
+    .face {
+      position: absolute; inset: 0; backface-visibility: hidden; border-radius: 12px;
+      padding: 1.25rem; box-sizing: border-box; display: flex; align-items: center; justify-content: center;
+      text-align: center; line-height: 1.45; border: 1px solid #3d4659;
+    }
+    .front { background: #1c2230; }
+    .back {
+      background: #232a3d; transform: rotateY(180deg);
+      align-items: stretch;
+      justify-content: flex-start;
+    }
+    .back-content {
+      width: 100%;
+      height: 100%;
+      max-height: min(52vh, 520px);
+      overflow-y: auto;
+      text-align: left;
+      line-height: 1.5;
+      padding-right: 0.25rem;
+      box-sizing: border-box;
+    }
+    .back-content.has-figure {
+      max-height: min(72vh, 800px);
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+    .back-figure {
+      flex-shrink: 0;
+    }
+    .back-figure img {
+      display: block;
+      max-width: 100%;
+      height: auto;
+      max-height: min(38vh, 420px);
+      object-fit: contain;
+      border-radius: 8px;
+      border: 1px solid #3d4659;
+    }
+    .back-content.has-figure .back-text {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+    }
+    .back-content p {
+      margin: 0 0 0.7rem 0;
+    }
+    .back-content p:last-child {
+      margin-bottom: 0;
+    }
+    .back-content ol,
+    .back-content ul {
+      margin: 0 0 0.75rem 1.2rem;
+      padding-left: 1rem;
+    }
+    .back-content li {
+      margin: 0.2rem 0;
+    }
+    .back-content pre {
+      margin: 0 0 0.8rem 0;
+      padding: 0.6rem 0.75rem;
+      border-radius: 8px;
+      border: 1px solid #46516b;
+      background: #181f2f;
+      overflow-x: auto;
+      white-space: pre;
+    }
+    .back-content code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.9em;
+      background: #1b2436;
+      border-radius: 4px;
+      padding: 0.1rem 0.3rem;
+    }
+    .back-content pre code {
+      background: transparent;
+      border-radius: 0;
+      padding: 0;
+    }
+    .hint { font-size: 0.75rem; opacity: 0.55; margin-top: 1rem; text-align: center; }
+    .progress { font-size: 0.85rem; opacity: 0.7; }
+    .top-nav {
+      width: min(720px, 100%);
+      margin-bottom: 0.35rem;
+    }
+    .top-nav a {
+      color: #9aa3b5;
+      font-size: 0.85rem;
+      text-decoration: none;
+    }
+    .top-nav a:hover { color: #c5cad6; }
+  </style>
+</head>
+<body>
+  <div class="top-nav"><a href="../../index.html#juniper">← Chapter list</a></div>
+  <h1 id="title"></h1>
+  <div class="bar">
+    <span class="progress" id="progress"></span>
+    <div>
+      <button type="button" id="prev">Prev</button>
+      <button type="button" id="flip">Flip (Space)</button>
+      <button type="button" id="next">Next</button>
+    </div>
+  </div>
+  <div class="card-wrap" id="cardWrap">
+    <div class="card" id="card" tabindex="0">
+      <div class="face front" id="faceFront"></div>
+      <div class="face back" id="faceBack"></div>
+    </div>
+  </div>
+  <p class="hint">Click the card or press Space to flip. ← → for prev/next.</p>
+  <script type="application/json" id="deck-data">{"version": 1, "meta": {"deck_title": "junos-beginners-guide \u2014 Chapter 3", "track": "jncia", "pdf_path": "/home/ashley/vibes/pdf2flashcard/junos-beginners-guide.pdf", "chapter": 3, "pages": [119, 146], "chapter_detection": "toc", "model": "claude-sonnet-4-5-20250929", "created_at": "2026-04-17T11:53:34.457766+00:00", "key_topic_excerpt_count": 0, "card_count": 53, "figure_count": 1}, "cards": [{"front": "What is the only mandatory configuration statement required for a Junos device to commit successfully?", "back": "The root authentication password (root-authentication). Without it, the commit will fail with an error indicating 'Missing mandatory statement: root-authentication'.", "tags": ["configuration", "authentication", "commit"]}, {"front": "What command reverts a Junos device to the factory default configuration?", "back": "load factory-default (executed in configuration mode). Note: You must specify a root-authentication password before committing, or the commit will fail. Ensure console access is available, as you will be isolated from the network after committing.", "tags": ["factory-default", "configuration"]}, {"front": "What is the difference between 'load factory-default' and 'request system zeroize'?", "back": "'load factory-default' replaces the current configuration with factory defaults (requires commit). 'request system zeroize' removes all data files (configs, logs, keys, passwords), reboots the device, and sets it to factory default. After zeroize, you cannot access via management Ethernet; you must log in through the console.", "tags": ["factory-default", "zeroize", "security"]}, {"front": "What are the typical management Ethernet interface names on Junos devices?", "back": "fxp0 or em0 (depending on the device model). These provide out-of-band management access. Some devices also use me0 or vme.", "tags": ["interfaces", "management"]}, {"front": "How do you configure a hostname in Junos? What if the hostname contains spaces?", "back": "set system host-name hostname. If the hostname contains spaces, enclose it in quotation marks: set system host-name \"My Router\".", "tags": ["configuration", "hostname"]}, {"front": "What command configures an IP address on the management Ethernet interface fxp0?", "back": "set interfaces fxp0 unit 0 family inet address address/prefix-length (e.g., set interfaces fxp0 unit 0 family inet address 192.168.1.10/24). Use em0 if the device uses that interface instead.", "tags": ["interfaces", "management", "IP"]}, {"front": "How do you enable SSH access on a Junos device?", "back": "set system services ssh. Optionally specify the SSH version: set system services ssh protocol-version version. Remote access is disabled by default for security.", "tags": ["SSH", "services", "security"]}, {"front": "What is the purpose of configuring a backup router in Junos?", "back": "The backup router (set system backup-router address) is used only when the routing protocol process (RPD) is not running (e.g., during boot). It should be a device directly connected via the management interface.", "tags": ["routing", "backup-router"]}, {"front": "How do you configure a DNS name server in Junos?", "back": "set system name-server address (e.g., set system name-server 8.8.8.8). This allows the device to translate hostnames into IP addresses.", "tags": ["DNS", "configuration"]}, {"front": "What are the four predefined login classes in Junos and their permissions?", "back": "1. operator: clear, network, reset, trace, view. 2. read-only: view only. 3. superuser (or super-user): all permissions. 4. unauthorized: no permissions.", "tags": ["login-class", "permissions", "authentication"]}, {"front": "How do you create a user account with operator privileges in Junos?", "back": "set system login user username class operator authentication plain-text-password. You will be prompted to enter and confirm the password.", "tags": ["user-accounts", "authentication"]}, {"front": "What optional user account attributes can you configure in Junos?", "back": "Username (required, up to 64 chars, no spaces/colons/commas), full name (optional, in quotes if spaces), UID (optional, 100\u201364,000, auto-assigned if omitted), and access privilege/login class (required).", "tags": ["user-accounts", "configuration"]}, {"front": "What do the 'login-alarms' and 'login-tip' options do when configured for a login class?", "back": "'login-alarms' displays system alarms automatically when a user logs in. 'login-tip' provides a Junos tip at login (not enabled by default). Both help users quickly identify issues or learn features.", "tags": ["login-class", "alarms", "tips"]}, {"front": "How do you configure an idle timeout for a login class?", "back": "set system login class class-name idle-timeout minutes. This logs out users who remain idle at the CLI operational mode prompt for the specified time.", "tags": ["login-class", "idle-timeout"]}, {"front": "How do you configure automatic configuration archival on every commit in Junos?", "back": "set system archival configuration transfer-on-commit, then specify the archive site URL: set system archival configuration archive-sites protocol://user@host:/path password secret. Use SCP, FTP, or HTTP.", "tags": ["archival", "backup", "configuration"]}, {"front": "How do you configure time-based configuration archival in Junos?", "back": "set system archival configuration transfer-interval minutes (range: 15\u20132880 minutes). Specify archive-sites URL(s). Note: You cannot use both transfer-interval and transfer-on-commit; the last configured option takes precedence.", "tags": ["archival", "backup", "configuration"]}, {"front": "What is the filename format for archived Junos configurations sent to a remote server?", "back": "hostname_YYYYMMDD_HHMMSS_juniper.conf.gz (timestamp in UTC). Example: vMX-1_20200502_190744_juniper.conf.gz.", "tags": ["archival", "backup"]}, {"front": "Where are archived configuration files cached locally before transfer, and what does accumulation indicate?", "back": "Cached in /var/transfer/config. Files should only appear briefly. If they accumulate, there is a problem transferring them to the archive site.", "tags": ["archival", "troubleshooting"]}, {"front": "What are the three most important log files in /var/log/ for Junos troubleshooting?", "back": "1. chassisd: chassis process information. 2. interactive-commands: all CLI commands executed by users (if configured). 3. messages: logs most messages depending on severity (default: info or higher).", "tags": ["logging", "troubleshooting"]}, {"front": "How do you monitor a Junos log file in real time from the CLI?", "back": "monitor start filename (e.g., monitor start messages). Messages written to the file are displayed live on the console. Stop with monitor stop filename.", "tags": ["logging", "monitoring"]}, {"front": "What are traceoptions in Junos, and when should you use them?", "back": "Traceoptions enable detailed debugging for routing protocols and other processes, recording granular messages (e.g., packet types, state changes). Use them for troubleshooting, but disable them afterward as they consume CPU resources.", "tags": ["traceoptions", "debugging", "troubleshooting"]}, {"front": "How do you configure OSPF traceoptions to log hello packets and LSA acknowledgments?", "back": "set protocols ospf traceoptions file filename, set protocols ospf traceoptions file files number size size, set protocols ospf traceoptions flag hello, set protocols ospf traceoptions flag lsa-ack. Specify file rotation (files/size) to prevent disk space issues.", "tags": ["OSPF", "traceoptions", "debugging"]}, {"front": "What are the four ways to configure traceoptions in Junos?", "back": "1. Global (all routing protocols): [edit routing-options]. 2. Protocol-specific: [edit protocols protocol-name]. 3. Within protocol entities (e.g., BGP peer-specific). 4. Interface-specific: [edit interfaces]. More specific settings override or supplement global settings.", "tags": ["traceoptions", "configuration"]}, {"front": "What is a rescue configuration in Junos, and how do you save it?", "back": "A rescue configuration is a known-good configuration saved for emergency rollback. Save it with: request system configuration rescue save. It is stored as /config/rescue.conf.gz.", "tags": ["rescue-configuration", "backup"]}, {"front": "How do you rollback to the rescue configuration in Junos?", "back": "rollback rescue (in configuration mode), then commit. Some devices (e.g., SRX300) have a RESET CONFIG button: press and release quickly to load/commit rescue config; press and hold 15+ seconds to delete all configs and load factory default.", "tags": ["rescue-configuration", "rollback"]}, {"front": "How do you delete the rescue configuration?", "back": "request system configuration rescue delete. Verify deletion with: file list /config/rescue.conf.gz (should return 'No such file or directory').", "tags": ["rescue-configuration"]}, {"front": "What system alarm appears if no rescue configuration is set?", "back": "A Minor alarm: 'Rescue configuration is not set'. This reminds you to create a rescue configuration for emergency recovery.", "tags": ["rescue-configuration", "alarms"]}, {"front": "What is the Junos interface naming convention?", "back": "type-fpc/pic/port (e.g., ge-0/0/12). 'type' indicates media (ge = Gigabit Ethernet, xe = 10GbE, etc.). 'fpc' = Flexible PIC Concentrator, 'pic' = Physical Interface Card, 'port' = port number (starts at 0).", "tags": ["interfaces", "naming"]}, {"front": "What are common Junos interface type prefixes?", "back": "ae (Aggregated Ethernet), es (Encryption), fxp (Management/internal Ethernet), gr (GRE tunnel), lo (Loopback), so (SONET/SDH), vt (Virtual loopback tunnel), fe (Fast Ethernet 100M), ge (Gigabit 1G), xe (10GbE), et (40/100GbE).", "tags": ["interfaces", "types"]}, {"front": "What is a 'unit' in Junos interface configuration?", "back": "A unit is a logical interface designation (subinterface) on a physical interface. Unit 0 is the default. Example: ge-0/0/0.0 or ge-0/0/0 unit 1. Physical config is on the interface; logical config (e.g., IP) is on the unit.", "tags": ["interfaces", "logical-interface"]}, {"front": "What is the loopback interface (lo0) in Junos, and why is it important?", "back": "lo0 is a software-only virtual interface that is always up. It provides a stable, consistent IP address for device management and routing protocol identifiers (e.g., OSPF router ID).", "tags": ["interfaces", "loopback"]}, {"front": "What is an IRB (Integrated Routing and Bridging) or RVI (Routed VLAN Interface)?", "back": "An IRB/RVI is a logical Layer 3 interface that routes traffic between broadcast domains (VLANs) and performs other L3 functions. It eliminates the need for a separate router, functioning as a logical router within the switch.", "tags": ["interfaces", "IRB", "RVI", "Layer3"]}, {"front": "What are the three user authentication methods supported by Junos?", "back": "1. Local password authentication (local database). 2. RADIUS (Remote Authentication Dial-In User Service). 3. TACACS+ (Terminal Access Controller Access Control System Plus).", "tags": ["authentication", "RADIUS", "TACACS"]}, {"front": "What are the advantages and disadvantages of local password authentication?", "back": "Advantages: Simple, no external dependencies. Disadvantages: Must update all devices individually when users change; difficult to maintain at scale; risk of orphaned accounts. Best for small networks or emergency access (root).", "tags": ["authentication", "local-database"]}, {"front": "What password hashing algorithms does Junos use, and how do you identify them?", "back": "Junos \u226412.3: MD5 (starts with $1$). Junos 15.1: SHA-256 (starts with $5$). Junos \u226517.2: SHA-512 (starts with $6$). Caution: Downgrading may break password recognition.", "tags": ["authentication", "password", "hashing"]}, {"front": "How do you configure RADIUS authentication in Junos?", "back": "1. set system radius-server address. 2. set system radius-server address secret secret. 3. (Optional) set system radius-server address source-address source-ip. 4. Create a default remote user template (e.g., set system login user remote class read-only). 5. Define user class templates for RADIUS responses.", "tags": ["RADIUS", "authentication", "configuration"]}, {"front": "What is the default authentication order when RADIUS is configured in Junos?", "back": "RADIUS first, then local user accounts (only if RADIUS server is unreachable). If RADIUS is reachable but rejects authentication, local accounts are not tried. Change order with: set system authentication-order [password radius] or [password radius tacplus].", "tags": ["RADIUS", "authentication", "order"]}, {"front": "What RADIUS attribute is used to assign Junos login class privileges, and how does it work?", "back": "Juniper-Local-User-Name. The RADIUS server returns this attribute with a value matching a user template defined on the Junos device (e.g., Administrator, Noc-operators). The device applies the corresponding login class permissions.", "tags": ["RADIUS", "authentication", "login-class"]}, {"front": "Why is it important to configure a source-address for RADIUS in Junos?", "back": "RADIUS servers verify the authenticating device by IP address and shared secret. If the device has multiple IPs, you must specify the source interface/IP that matches the RADIUS server's configuration. Often a loopback is used for stability.", "tags": ["RADIUS", "source-address"]}, {"front": "What are configuration groups in Junos, and what is their primary benefit?", "back": "Configuration groups allow you to define reusable configuration statements that can be inherited in multiple places. Benefits: smaller, more logical configs; easier maintenance; reduce repetition. Use apply-groups to activate.", "tags": ["configuration-groups", "inheritance"]}, {"front": "How do you apply a configuration group to interfaces in Junos?", "back": "1. Create the group: set groups group-name [statements]. 2. Apply it: set interfaces apply-groups group-name. Use wildcards (e.g., <ge-*>) to match multiple interfaces. View inherited config with: show | display inheritance.", "tags": ["configuration-groups", "interfaces"]}, {"front": "What is the rule for resolving conflicts between configuration groups and specific configuration statements?", "back": "More specific wins. Configuration at the target level (e.g., interface) overrides inherited group values. This applies to all Junos config (firewall, routing, IPs, etc.).", "tags": ["configuration-groups", "inheritance"]}, {"front": "What is NTP, and why is it critical for network devices?", "back": "NTP (Network Time Protocol) synchronizes clocks across devices. Critical for troubleshooting: consistent timestamps across logs enable accurate correlation of events. Even if the time is wrong, consistency is key.", "tags": ["NTP", "time-synchronization"]}, {"front": "How do you configure NTP in Junos, and what is the difference between boot-server and server?", "back": "set system ntp boot-server ip: syncs time at boot regardless of time difference. set system ntp server ip: maintains ongoing synchronization. Optional: set system ntp authentication-key key-id type md5 value secret for security.", "tags": ["NTP", "configuration"]}, {"front": "What is NTP Stratum, and what is Stratum 0?", "back": "Stratum indicates distance from the reference clock. Stratum 0: precise atomic clocks (reference sources). Each NTP server downstream increments the Stratum (Stratum 1, 2, 3, etc.). Network devices typically have less accurate clocks and sync to lower-stratum servers.", "tags": ["NTP", "stratum"]}, {"front": "What is SNMP, and what are its primary uses in Junos?", "back": "SNMP (Simple Network Management Protocol) allows monitoring and querying of device statistics (traffic, errors, counters) and status (fan speed, temperature). Used by Network Management Systems (NMS) for monitoring and alerting.", "tags": ["SNMP", "monitoring"], "image": "figures/fig_001_p143.png"}, {"front": "How do you configure basic SNMP in Junos with read-only access and an access list?", "back": "set snmp location \"location\", set snmp contact email, set snmp community community-name authorization read-only, set snmp community community-name client-list-name list-name, set snmp client-list list-name ip/prefix. Only IPs in the client-list can query the device.", "tags": ["SNMP", "configuration", "security"], "image": "figures/fig_001_p143.png"}, {"front": "What are SNMP traps, and how do you configure them in Junos?", "back": "SNMP traps are unsolicited messages sent by the device to the NMS when an event occurs (e.g., link down). Configure with: set snmp trap-group group-name destination-port port targets ip-address. You can specify multiple targets.", "tags": ["SNMP", "traps", "monitoring"], "image": "figures/fig_001_p143.png"}, {"front": "What are the two main SNMP versions used in Junos, and how does SNMPv3 improve security?", "back": "SNMPv1/v2: use community strings (passwords). SNMPv3: uses usernames and passwords for improved security. If using v2, restrict access with client-lists (IP-based ACLs).", "tags": ["SNMP", "security", "versions"]}, {"front": "How do you configure syslog to send messages to a remote server in Junos?", "back": "set system syslog host ip-address facility severity (e.g., set system syslog host 172.16.2.200 any any). 'any any' logs all facilities and severities. Customize facility and severity as needed.", "tags": ["syslog", "logging", "remote"]}, {"front": "How do you configure syslog to write messages to a local file in Junos?", "back": "set system syslog file filename facility severity (e.g., set system syslog file messages any notice). Default: messages file logs 'any notice' and 'authorization info'. View with: show log filename.", "tags": ["syslog", "logging", "local"]}, {"front": "How do you control syslog file size and rotation in Junos?", "back": "set system syslog archive size size (e.g., 5m for 5MB), set system syslog archive files number (e.g., 5 to keep 5 rotated files). This prevents disk space exhaustion.", "tags": ["syslog", "archival", "rotation"]}, {"front": "What is the default syslog behavior in Junos regarding severity and file destination?", "back": "By default, syslog messages with severity 'info' or higher are written to /var/log/messages. You can redirect messages of specific facilities/severities to other files or destinations.", "tags": ["syslog", "default", "severity"]}]}</script>
+  <script>
+(function () {
+  const el = document.getElementById("deck-data");
+  const deck = JSON.parse(el.textContent);
+  const cards = deck.cards || [];
+  const meta = deck.meta || {};
+  document.getElementById("title").textContent = meta.deck_title || "Flashcards";
+  let i = 0;
+  let flipped = false;
+  const cardWrap = document.getElementById("cardWrap");
+  const card = document.getElementById("card");
+  const faceFront = document.getElementById("faceFront");
+  const faceBack = document.getElementById("faceBack");
+  const progress = document.getElementById("progress");
+
+  function escapeHtml(value) {
+    return String(value)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function renderInline(value) {
+    return escapeHtml(value).replace(/`([^`]+)`/g, "<code>$1</code>");
+  }
+
+  function isCommandLine(line) {
+    const trimmed = line.trim();
+    if (!trimmed) return false;
+    if (/^[#$>]/.test(trimmed)) return true;
+    const keywords = [
+      "show ", "configure", "conf t", "ip ", "ipv6 ", "interface ", "router ",
+      "switchport ", "no ", "vrf ", "vlan ", "spanning-tree ", "line vty ",
+      "hostname ", "enable", "copy ", "write ", "ping ", "traceroute "
+    ];
+    const lower = trimmed.toLowerCase();
+    return keywords.some((k) => lower.startsWith(k));
+  }
+
+  function normalizeInlineListMarkersInText(text) {
+    const raw = String(text || "").replace(/\r\n/g, "\n");
+    const lines = raw.split("\n");
+    const out = [];
+    let inFence = false;
+    for (const line of lines) {
+      if (/^\s*```/.test(line)) {
+        inFence = !inFence;
+        out.push(line);
+        continue;
+      }
+      if (inFence) {
+        out.push(line);
+        continue;
+      }
+      const t = line.trim();
+      if (/^\d+\.\s+/.test(t)) {
+        const parts = line.replace(/\s+(?=\d+\.\s+)/g, "\n").split("\n");
+        for (let j = 0; j < parts.length; j++) out.push(parts[j]);
+      } else if (/^[-*]\s+/.test(t)) {
+        const parts = line.replace(/\s+(?=[-*]\s+)/g, "\n").split("\n");
+        for (let j = 0; j < parts.length; j++) out.push(parts[j]);
+      } else {
+        out.push(line);
+      }
+    }
+    return out.join("\n");
+  }
+
+  function renderTextAsHtml(text) {
+    const source = normalizeInlineListMarkersInText(String(text || "")).trim();
+    if (!source) return "<p></p>";
+
+    const lines = source.split("\n");
+    const blocks = [];
+    let i = 0;
+
+    function skipBlank() {
+      while (i < lines.length && !lines[i].trim()) i += 1;
+    }
+
+    while (i < lines.length) {
+      skipBlank();
+      if (i >= lines.length) break;
+
+      if (/^\s*```/.test(lines[i])) {
+        i += 1;
+        const code = [];
+        while (i < lines.length && !/^\s*```/.test(lines[i])) {
+          code.push(lines[i]);
+          i += 1;
+        }
+        if (i < lines.length) i += 1;
+        blocks.push("<pre><code>" + escapeHtml(code.join("\n")) + "</code></pre>");
+        continue;
+      }
+
+      if (/^\s*\d+\.\s+/.test(lines[i])) {
+        const items = [];
+        while (i < lines.length && /^\s*\d+\.\s+/.test(lines[i])) {
+          items.push(lines[i].replace(/^\s*\d+\.\s+/, ""));
+          i += 1;
+        }
+        blocks.push("<ol>" + items.map((x) => "<li>" + renderInline(x.trim()) + "</li>").join("") + "</ol>");
+        continue;
+      }
+
+      if (/^\s*[-*]\s+/.test(lines[i])) {
+        const items = [];
+        while (i < lines.length && /^\s*[-*]\s+/.test(lines[i])) {
+          items.push(lines[i].replace(/^\s*[-*]\s+/, ""));
+          i += 1;
+        }
+        blocks.push("<ul>" + items.map((x) => "<li>" + renderInline(x.trim()) + "</li>").join("") + "</ul>");
+        continue;
+      }
+
+      const paragraphLines = [];
+      while (i < lines.length && lines[i].trim() && !/^\s*```/.test(lines[i]) && !/^\s*\d+\.\s+/.test(lines[i]) && !/^\s*[-*]\s+/.test(lines[i])) {
+        paragraphLines.push(lines[i]);
+        i += 1;
+      }
+      const meaningful = paragraphLines.map((x) => x.trim()).filter(Boolean);
+      if (!meaningful.length) {
+        continue;
+      }
+      if (meaningful.length >= 2 && meaningful.every(isCommandLine)) {
+        blocks.push("<pre><code>" + escapeHtml(meaningful.join("\n")) + "</code></pre>");
+      } else {
+        blocks.push("<p>" + renderInline(meaningful.join(" ")) + "</p>");
+      }
+    }
+
+    return blocks.join("");
+  }
+
+  function renderBackContent(text, image) {
+    const body = renderTextAsHtml(text);
+    if (image && isSafeDeckImage(image)) {
+      const fig =
+        '<div class="back-figure"><img src="' +
+        escapeHtml(image) +
+        '" alt="" loading="lazy"></div>';
+      return (
+        "<div class='back-content has-figure'>" +
+        fig +
+        "<div class='back-text'>" +
+        body +
+        "</div></div>"
+      );
+    }
+    return "<div class='back-content'>" + body + "</div>";
+  }
+
+  function isSafeDeckImage(src) {
+    return typeof src === "string" && /^figures\/fig_\d{3}_p\d+\.png$/.test(src);
+  }
+
+  function render() {
+    if (!cards.length) {
+      faceFront.textContent = "No cards.";
+      faceBack.textContent = "";
+      progress.textContent = "";
+      cardWrap.classList.remove("has-figure");
+      return;
+    }
+    const c = cards[i];
+    const hasFig = !!(c.image && isSafeDeckImage(c.image));
+    if (hasFig) {
+      cardWrap.classList.add("has-figure");
+    } else {
+      cardWrap.classList.remove("has-figure");
+    }
+    faceFront.textContent = c.front;
+    faceBack.innerHTML = renderBackContent(c.back, c.image);
+    progress.textContent = (i + 1) + " / " + cards.length;
+    flipped = false;
+    card.classList.remove("flipped");
+  }
+
+  function flip() {
+    if (!cards.length) return;
+    flipped = !flipped;
+    card.classList.toggle("flipped", flipped);
+    if (flipped) {
+      const bc = faceBack.querySelector(".back-content");
+      if (bc) bc.scrollTop = 0;
+    }
+  }
+
+  function prev() {
+    if (i > 0) { i--; render(); }
+  }
+  function next() {
+    if (i < cards.length - 1) { i++; render(); }
+  }
+
+  document.getElementById("flip").addEventListener("click", flip);
+  document.getElementById("prev").addEventListener("click", prev);
+  document.getElementById("next").addEventListener("click", next);
+  card.addEventListener("click", flip);
+  document.addEventListener("keydown", function (e) {
+    if (e.code === "Space") { e.preventDefault(); flip(); }
+    else if (e.code === "ArrowLeft") prev();
+    else if (e.code === "ArrowRight") next();
+  });
+  render();
+  card.focus();
+})();
+  </script>
+</body>
+</html>

@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Flashcards — CCNP-ENT-ENCOR — Chapter 4</title>
+  <style>
+    :root {
+      font-family: system-ui, sans-serif;
+      background: #12141a;
+      color: #e8eaef;
+    }
+    body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; align-items: center;
+      padding: 1rem; box-sizing: border-box; }
+    h1 { font-size: 1rem; font-weight: 600; opacity: 0.85; margin: 0 0 0.75rem; text-align: center; }
+    .bar { width: min(720px, 100%); display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 0.5rem; gap: 0.5rem; flex-wrap: wrap; }
+    button {
+      background: #2a3142; color: #e8eaef; border: 1px solid #3d4659; border-radius: 8px;
+      padding: 0.45rem 0.9rem; cursor: pointer; font-size: 0.9rem;
+    }
+    button:hover { background: #343d52; }
+    .card-wrap {
+      width: min(720px, 100%); flex: 1 1 auto; display: flex; align-items: center; justify-content: center;
+      perspective: 1200px; min-height: min(300px, 36vh);
+    }
+    .card-wrap.has-figure {
+      min-height: clamp(380px, 82vh, 900px);
+      align-items: stretch;
+    }
+    .card {
+      width: 100%; min-height: min(240px, 32vh); position: relative; cursor: pointer;
+      transform-style: preserve-3d; transition: transform 0.35s ease;
+      align-self: center;
+    }
+    .card-wrap.has-figure .card {
+      min-height: clamp(340px, 74vh, 820px);
+      align-self: stretch;
+      max-width: 720px;
+    }
+    .card.flipped { transform: rotateY(180deg); }
+    .face {
+      position: absolute; inset: 0; backface-visibility: hidden; border-radius: 12px;
+      padding: 1.25rem; box-sizing: border-box; display: flex; align-items: center; justify-content: center;
+      text-align: center; line-height: 1.45; border: 1px solid #3d4659;
+    }
+    .front { background: #1c2230; }
+    .back {
+      background: #232a3d; transform: rotateY(180deg);
+      align-items: stretch;
+      justify-content: flex-start;
+    }
+    .back-content {
+      width: 100%;
+      height: 100%;
+      max-height: min(52vh, 520px);
+      overflow-y: auto;
+      text-align: left;
+      line-height: 1.5;
+      padding-right: 0.25rem;
+      box-sizing: border-box;
+    }
+    .back-content.has-figure {
+      max-height: min(72vh, 800px);
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+    .back-figure {
+      flex-shrink: 0;
+    }
+    .back-figure img {
+      display: block;
+      max-width: 100%;
+      height: auto;
+      max-height: min(38vh, 420px);
+      object-fit: contain;
+      border-radius: 8px;
+      border: 1px solid #3d4659;
+    }
+    .back-content.has-figure .back-text {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+    }
+    .back-content p {
+      margin: 0 0 0.7rem 0;
+    }
+    .back-content p:last-child {
+      margin-bottom: 0;
+    }
+    .back-content ol,
+    .back-content ul {
+      margin: 0 0 0.75rem 1.2rem;
+      padding-left: 1rem;
+    }
+    .back-content li {
+      margin: 0.2rem 0;
+    }
+    .back-content pre {
+      margin: 0 0 0.8rem 0;
+      padding: 0.6rem 0.75rem;
+      border-radius: 8px;
+      border: 1px solid #46516b;
+      background: #181f2f;
+      overflow-x: auto;
+      white-space: pre;
+    }
+    .back-content code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.9em;
+      background: #1b2436;
+      border-radius: 4px;
+      padding: 0.1rem 0.3rem;
+    }
+    .back-content pre code {
+      background: transparent;
+      border-radius: 0;
+      padding: 0;
+    }
+    .hint { font-size: 0.75rem; opacity: 0.55; margin-top: 1rem; text-align: center; }
+    .progress { font-size: 0.85rem; opacity: 0.7; }
+    .top-nav {
+      width: min(720px, 100%);
+      margin-bottom: 0.35rem;
+    }
+    .top-nav a {
+      color: #9aa3b5;
+      font-size: 0.85rem;
+      text-decoration: none;
+    }
+    .top-nav a:hover { color: #c5cad6; }
+  </style>
+</head>
+<body>
+  <div class="top-nav"><a href="../../index.html#cisco">← Chapter list</a></div>
+  <h1 id="title"></h1>
+  <div class="bar">
+    <span class="progress" id="progress"></span>
+    <div>
+      <button type="button" id="prev">Prev</button>
+      <button type="button" id="flip">Flip (Space)</button>
+      <button type="button" id="next">Next</button>
+    </div>
+  </div>
+  <div class="card-wrap" id="cardWrap">
+    <div class="card" id="card" tabindex="0">
+      <div class="face front" id="faceFront"></div>
+      <div class="face back" id="faceBack"></div>
+    </div>
+  </div>
+  <p class="hint">Click the card or press Space to flip. ← → for prev/next.</p>
+  <script type="application/json" id="deck-data">{"version": 1, "meta": {"deck_title": "CCNP-ENT-ENCOR \u2014 Chapter 4", "pdf_path": "/home/ashley/vibes/pdf2flashcard/CCNP-ENT-ENCOR.pdf", "chapter": 4, "pages": [123, 136], "chapter_detection": "toc", "model": "claude-sonnet-4-5-20250929", "created_at": "2026-04-15T09:48:30.401632+00:00", "key_topic_pattern": "(?i)key\\s+topic", "key_topic_excerpt_count": 5, "card_count": 30}, "cards": [{"front": "What is Common Spanning Tree (CST)?", "back": "The original 802.1D standard that supports only one STP instance for an entire switch network. All VLANs use the same topology, making it impossible to load balance traffic across links by blocking specific VLANs on different links.", "tags": ["MST", "CST", "STP"]}, {"front": "What problem does MST solve compared to PVST+?", "back": "MST reduces CPU and memory resources needed for environments with large numbers of VLANs by mapping multiple VLANs onto a single STP tree (MST instance) instead of maintaining a separate STP topology for each VLAN.", "tags": ["MST", "PVST+", "scalability"]}, {"front": "What is an MST instance (MSTI)?", "back": "A single STP tree in MST that can have one or multiple VLANs mapped to it. This allows multiple VLANs to share the same spanning tree topology, reducing the number of STP calculations required.", "tags": ["MST", "MSTI"]}, {"front": "What is an MST region?", "back": "A grouping of MST switches with the same high-level configuration (region name, revision number, and VLAN-to-instance mappings). An MST region appears as a single virtual switch to external switches.", "tags": ["MST", "MST-region"]}, {"front": "What is the Internal Spanning Tree (IST)?", "back": "The special STP instance in MST that is always instance 0. The IST runs on all switch port interfaces for switches in the MST region, regardless of VLANs. Additional MSTI information is nested in IST BPDUs.", "tags": ["MST", "IST", "instance-0"]}, {"front": "How many MST instances does Cisco support by default?", "back": "Cisco supports up to 16 MST instances by default. Instance 0 is always the IST, so instances 1 to 15 can support other VLANs.", "tags": ["MST", "MSTI", "limits"]}, {"front": "What command enables MST mode on a Cisco switch?", "back": "spanning-tree mode mst", "tags": ["MST", "configuration", "commands"]}, {"front": "What are the three parameters that define an MST region?", "back": "1) Region name, 2) Revision number, and 3) VLAN-to-instance mappings. All three must match exactly for switches to be in the same MST region.", "tags": ["MST", "MST-region", "configuration"]}, {"front": "What commands configure the MST region name and revision number?", "back": "Enter MST configuration mode with 'spanning-tree mst configuration', then use 'name mst-region-name' and 'revision version'.", "tags": ["MST", "configuration", "commands"]}, {"front": "How do you assign VLANs to an MST instance?", "back": "Enter MST configuration mode with 'spanning-tree mst configuration', then use 'instance instance-number vlan vlan-id'. By default, all VLANs are assigned to instance 0.", "tags": ["MST", "VLAN", "configuration"]}, {"front": "What command verifies the MST configuration including region name, revision, and VLAN mappings?", "back": "show spanning-tree mst configuration", "tags": ["MST", "verification", "commands"]}, {"front": "How is the MST bridge priority value displayed?", "back": "The priority value is the configured switch priority plus the MST instance number (sys-id-ext). For example, priority 24576 for instance 1 displays as 24577.", "tags": ["MST", "priority", "bridge-ID"]}, {"front": "What two methods can set MST instance priority?", "back": "1) 'spanning-tree mst instance-number priority priority' (0-61440 in increments of 4096), or 2) 'spanning-tree mst instance-number root {primary | secondary}' (sets to 24576 or 28672).", "tags": ["MST", "priority", "configuration"]}, {"front": "What command changes the MST interface cost for a specific instance?", "back": "spanning-tree mst instance-number cost cost (interface configuration mode)", "tags": ["MST", "tuning", "commands"]}, {"front": "What command changes the MST interface priority for a specific instance?", "back": "spanning-tree mst instance-number port-priority priority (interface configuration mode)", "tags": ["MST", "tuning", "commands"]}, {"front": "What is a common misconfiguration when assigning VLANs to the IST (instance 0)?", "back": "The IST operates across all links regardless of VLAN assignment. If access VLANs are mapped to instance 0, the IST topology may introduce unexpected blocking ports that don't align with the access layer design.", "tags": ["MST", "IST", "troubleshooting"]}, {"front": "What is the solution when IST topology causes unexpected blocking for access VLANs?", "back": "Either: 1) Move the VLAN to an MSTI instance other than IST so topology is based on links in use by that MSTI, or 2) Allow VLANs associated with IST on all interswitch trunk links.", "tags": ["MST", "IST", "troubleshooting"]}, {"front": "What is the trunk link pruning rule for MST?", "back": "Only prune all VLANs in the same MSTI together on a trunk link. Pruning some VLANs from an MSTI on one link while leaving others can break connectivity because the MSTI topology doesn't change.", "tags": ["MST", "trunking", "troubleshooting"]}, {"front": "What is an MST region boundary?", "back": "Any port that connects to a switch in a different MST region or that connects to 802.1D or 802.1W (PVST+/RSTP) BPDUs. MSTIs never interact outside the region boundary.", "tags": ["MST", "MST-region", "boundary"]}, {"front": "What is the PVST simulation mechanism?", "back": "A feature that allows MST to interact with PVST+/RSTP at region boundaries by sending out PVST+ BPDUs (one for each VLAN) using information from the IST, since PVST+ topologies don't understand IST BPDU structure.", "tags": ["MST", "PVST+", "interoperability"]}, {"front": "How does an MST boundary switch handle incoming PVST+ BPDUs?", "back": "The MST boundary does not map VLANs to appropriate MSTIs. Instead, it maps the PVST+ BPDU from VLAN 1 to the IST instance. The PVST simulation mechanism engages only when PVST BPDUs are received.", "tags": ["MST", "PVST+", "boundary"]}, {"front": "What are the two design scenarios when integrating MST with PVST+/RSTP?", "back": "1) The MST region is the root bridge for all VLANs, or 2) The MST region is not the root bridge for any VLAN. Mixed scenarios are not supported.", "tags": ["MST", "PVST+", "design"]}, {"front": "What happens when MST region is the root bridge for all VLANs in a PVST+ topology?", "back": "The MST region appears as a single entity. MST boundary ports flood the same IST BPDU to all VLANs. PVST+ switches detect alternate links and place them into blocking state. PVST+ switches can load balance by adjusting port costs per VLAN.", "tags": ["MST", "PVST+", "root-bridge"]}, {"front": "What happens when MST region is NOT the root bridge in a PVST+ topology?", "back": "MST boundary ports can only block or forward for all VLANs (no per-VLAN load balancing). Only VLAN 1 PVST BPDU is used for IST. The IST instance must remain consistent across all VLANs.", "tags": ["MST", "PVST+", "design"]}, {"front": "What is the PVST simulation check?", "back": "If an MST switch detects a better BPDU for a specific VLAN on a boundary port, it uses BPDU guard to block the port, placing it in a root inconsistent state. This ensures a loop-free topology even if it isolates downstream switches.", "tags": ["MST", "PVST+", "PVST-simulation-check"]}, {"front": "What command displays MST status for all instances?", "back": "show spanning-tree mst [instance-number] - Shows consolidated view with VLANs mapped to each instance. Optional instance-number restricts output to specific instance.", "tags": ["MST", "verification", "commands"]}, {"front": "What command shows MST information for a specific interface?", "back": "show spanning-tree mst interface interface-id - Displays role, status, cost, priority for all instances on that interface, plus edge port, BPDU filter/guard settings.", "tags": ["MST", "verification", "commands"]}, {"front": "What are the key terms defined in Chapter 4?", "back": "Common Spanning Tree (CST), Internal Spanning Tree (IST), MST instance (MSTI), MST region, MST region boundary, PVST simulation check.", "tags": ["MST", "terminology"]}, {"front": "What is the basic MST configuration sequence?", "back": "1) Enable MST mode, 2) (Optional) Set instance priority, 3) Enter MST config mode and assign VLANs to instances, 4) Set revision number, 5) (Optional) Set region name.", "tags": ["MST", "configuration", "workflow"]}, {"front": "How does MST minimize STP traffic compared to PVST+?", "back": "MST advertises only one set of BPDUs (the IST BPDUs) regardless of the number of instances. Information about other MSTIs is nested within the IST BPDU, reducing overall BPDU traffic.", "tags": ["MST", "PVST+", "efficiency"]}]}</script>
+  <script>
+(function () {
+  const el = document.getElementById("deck-data");
+  const deck = JSON.parse(el.textContent);
+  const cards = deck.cards || [];
+  const meta = deck.meta || {};
+  document.getElementById("title").textContent = meta.deck_title || "Flashcards";
+  let i = 0;
+  let flipped = false;
+  const cardWrap = document.getElementById("cardWrap");
+  const card = document.getElementById("card");
+  const faceFront = document.getElementById("faceFront");
+  const faceBack = document.getElementById("faceBack");
+  const progress = document.getElementById("progress");
+
+  function escapeHtml(value) {
+    return String(value)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function renderInline(value) {
+    return escapeHtml(value).replace(/`([^`]+)`/g, "<code>$1</code>");
+  }
+
+  function isCommandLine(line) {
+    const trimmed = line.trim();
+    if (!trimmed) return false;
+    if (/^[#$>]/.test(trimmed)) return true;
+    const keywords = [
+      "show ", "configure", "conf t", "ip ", "ipv6 ", "interface ", "router ",
+      "switchport ", "no ", "vrf ", "vlan ", "spanning-tree ", "line vty ",
+      "hostname ", "enable", "copy ", "write ", "ping ", "traceroute "
+    ];
+    const lower = trimmed.toLowerCase();
+    return keywords.some((k) => lower.startsWith(k));
+  }
+
+  function normalizeInlineListMarkersInText(text) {
+    const raw = String(text || "").replace(/\r\n/g, "\n");
+    const lines = raw.split("\n");
+    const out = [];
+    let inFence = false;
+    for (const line of lines) {
+      if (/^\s*```/.test(line)) {
+        inFence = !inFence;
+        out.push(line);
+        continue;
+      }
+      if (inFence) {
+        out.push(line);
+        continue;
+      }
+      const t = line.trim();
+      if (/^\d+\.\s+/.test(t)) {
+        const parts = line.replace(/\s+(?=\d+\.\s+)/g, "\n").split("\n");
+        for (let j = 0; j < parts.length; j++) out.push(parts[j]);
+      } else if (/^[-*]\s+/.test(t)) {
+        const parts = line.replace(/\s+(?=[-*]\s+)/g, "\n").split("\n");
+        for (let j = 0; j < parts.length; j++) out.push(parts[j]);
+      } else {
+        out.push(line);
+      }
+    }
+    return out.join("\n");
+  }
+
+  function renderTextAsHtml(text) {
+    const source = normalizeInlineListMarkersInText(String(text || "")).trim();
+    if (!source) return "<p></p>";
+
+    const lines = source.split("\n");
+    const blocks = [];
+    let i = 0;
+
+    function skipBlank() {
+      while (i < lines.length && !lines[i].trim()) i += 1;
+    }
+
+    while (i < lines.length) {
+      skipBlank();
+      if (i >= lines.length) break;
+
+      if (/^\s*```/.test(lines[i])) {
+        i += 1;
+        const code = [];
+        while (i < lines.length && !/^\s*```/.test(lines[i])) {
+          code.push(lines[i]);
+          i += 1;
+        }
+        if (i < lines.length) i += 1;
+        blocks.push("<pre><code>" + escapeHtml(code.join("\n")) + "</code></pre>");
+        continue;
+      }
+
+      if (/^\s*\d+\.\s+/.test(lines[i])) {
+        const items = [];
+        while (i < lines.length && /^\s*\d+\.\s+/.test(lines[i])) {
+          items.push(lines[i].replace(/^\s*\d+\.\s+/, ""));
+          i += 1;
+        }
+        blocks.push("<ol>" + items.map((x) => "<li>" + renderInline(x.trim()) + "</li>").join("") + "</ol>");
+        continue;
+      }
+
+      if (/^\s*[-*]\s+/.test(lines[i])) {
+        const items = [];
+        while (i < lines.length && /^\s*[-*]\s+/.test(lines[i])) {
+          items.push(lines[i].replace(/^\s*[-*]\s+/, ""));
+          i += 1;
+        }
+        blocks.push("<ul>" + items.map((x) => "<li>" + renderInline(x.trim()) + "</li>").join("") + "</ul>");
+        continue;
+      }
+
+      const paragraphLines = [];
+      while (i < lines.length && lines[i].trim() && !/^\s*```/.test(lines[i]) && !/^\s*\d+\.\s+/.test(lines[i]) && !/^\s*[-*]\s+/.test(lines[i])) {
+        paragraphLines.push(lines[i]);
+        i += 1;
+      }
+      const meaningful = paragraphLines.map((x) => x.trim()).filter(Boolean);
+      if (!meaningful.length) {
+        continue;
+      }
+      if (meaningful.length >= 2 && meaningful.every(isCommandLine)) {
+        blocks.push("<pre><code>" + escapeHtml(meaningful.join("\n")) + "</code></pre>");
+      } else {
+        blocks.push("<p>" + renderInline(meaningful.join(" ")) + "</p>");
+      }
+    }
+
+    return blocks.join("");
+  }
+
+  function renderBackContent(text, image) {
+    const body = renderTextAsHtml(text);
+    if (image && isSafeDeckImage(image)) {
+      const fig =
+        '<div class="back-figure"><img src="' +
+        escapeHtml(image) +
+        '" alt="" loading="lazy"></div>';
+      return (
+        "<div class='back-content has-figure'>" +
+        fig +
+        "<div class='back-text'>" +
+        body +
+        "</div></div>"
+      );
+    }
+    return "<div class='back-content'>" + body + "</div>";
+  }
+
+  function isSafeDeckImage(src) {
+    return typeof src === "string" && /^figures\/fig_\d{3}_p\d+\.png$/.test(src);
+  }
+
+  function render() {
+    if (!cards.length) {
+      faceFront.textContent = "No cards.";
+      faceBack.textContent = "";
+      progress.textContent = "";
+      cardWrap.classList.remove("has-figure");
+      return;
+    }
+    const c = cards[i];
+    const hasFig = !!(c.image && isSafeDeckImage(c.image));
+    if (hasFig) {
+      cardWrap.classList.add("has-figure");
+    } else {
+      cardWrap.classList.remove("has-figure");
+    }
+    faceFront.textContent = c.front;
+    faceBack.innerHTML = renderBackContent(c.back, c.image);
+    progress.textContent = (i + 1) + " / " + cards.length;
+    flipped = false;
+    card.classList.remove("flipped");
+  }
+
+  function flip() {
+    if (!cards.length) return;
+    flipped = !flipped;
+    card.classList.toggle("flipped", flipped);
+    if (flipped) {
+      const bc = faceBack.querySelector(".back-content");
+      if (bc) bc.scrollTop = 0;
+    }
+  }
+
+  function prev() {
+    if (i > 0) { i--; render(); }
+  }
+  function next() {
+    if (i < cards.length - 1) { i++; render(); }
+  }
+
+  document.getElementById("flip").addEventListener("click", flip);
+  document.getElementById("prev").addEventListener("click", prev);
+  document.getElementById("next").addEventListener("click", next);
+  card.addEventListener("click", flip);
+  document.addEventListener("keydown", function (e) {
+    if (e.code === "Space") { e.preventDefault(); flip(); }
+    else if (e.code === "ArrowLeft") prev();
+    else if (e.code === "ArrowRight") next();
+  });
+  render();
+  card.focus();
+})();
+  </script>
+</body>
+</html>

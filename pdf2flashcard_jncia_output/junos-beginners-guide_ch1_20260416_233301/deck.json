@@ -1,0 +1,518 @@
+{
+  "version": 1,
+  "meta": {
+    "deck_title": "junos-beginners-guide — Chapter 1",
+    "track": "jncia",
+    "pdf_path": "/home/ashley/vibes/pdf2flashcard/junos-beginners-guide.pdf",
+    "chapter": 1,
+    "pages": [
+      15,
+      41
+    ],
+    "chapter_detection": "toc",
+    "model": "claude-sonnet-4-5-20250929",
+    "created_at": "2026-04-16T23:34:41.494962+00:00",
+    "key_topic_excerpt_count": 0,
+    "card_count": 51,
+    "figure_count": 13
+  },
+  "cards": [
+    {
+      "front": "What is the underlying operating system that Junos runs on top of?",
+      "back": "FreeBSD (a UNIX-based open source OS). More recently, Juniper has also started using Linux as the underlying OS for some devices.",
+      "tags": [
+        "Junos",
+        "architecture",
+        "operating-system"
+      ]
+    },
+    {
+      "front": "What is the \"One Junos\" concept?",
+      "back": "One Junos means that most commands and configuration syntax are consistent across all Juniper device types (switches, routers, firewalls). A network engineer who learns Junos on one platform can easily configure another Juniper device without additional training.",
+      "tags": [
+        "Junos",
+        "One-Junos",
+        "CLI"
+      ]
+    },
+    {
+      "front": "What are the three planes that Junos devices are divided into?",
+      "back": "1. Forwarding (data) plane — handles transit traffic. 2. Control plane — processes routing protocol updates and calculates best paths. 3. Management plane — handles device configuration and monitoring (SSH, SNMP, etc.).",
+      "tags": [
+        "Junos",
+        "architecture",
+        "planes"
+      ]
+    },
+    {
+      "front": "What is the purpose of the Forwarding Plane (data plane)?",
+      "back": "The forwarding plane handles transit traffic: it examines the destination address of packets/frames and forwards them out the correct interface as quickly as possible using ASICs.",
+      "tags": [
+        "Junos",
+        "forwarding-plane",
+        "data-plane"
+      ]
+    },
+    {
+      "front": "What is the purpose of the Control Plane?",
+      "back": "The control plane receives and processes routing protocol updates (OSPF, BGP, IS-IS, RIP), runs algorithms to determine the best path to each subnet, and builds the routing table.",
+      "tags": [
+        "Junos",
+        "control-plane",
+        "routing"
+      ]
+    },
+    {
+      "front": "What is the purpose of the Management Plane?",
+      "back": "The management plane handles traffic destined for the device itself for configuration and monitoring purposes, such as SSH, Telnet, HTTPS, HTTP, SNMP, NTP, and VRRP.",
+      "tags": [
+        "Junos",
+        "management-plane"
+      ]
+    },
+    {
+      "front": "What is Transit Traffic?",
+      "back": "Transit traffic is any traffic where the source and destination are not the router/switch itself. The device is simply forwarding the traffic through the network. It is processed by the forwarding plane.",
+      "tags": [
+        "Junos",
+        "transit-traffic",
+        "forwarding-plane"
+      ],
+      "image": "figures/fig_010_p32.png"
+    },
+    {
+      "front": "What is Exception Traffic?",
+      "back": "Exception traffic is traffic destined for the router/switch itself (e.g., routing protocol updates, SSH sessions, SNMP queries) or traffic the forwarding plane cannot process. It is handled by the control or management plane.",
+      "tags": [
+        "Junos",
+        "exception-traffic",
+        "control-plane",
+        "management-plane"
+      ],
+      "image": "figures/fig_013_p33.png"
+    },
+    {
+      "front": "Can transit traffic become exception traffic as it traverses the network?",
+      "back": "Yes. Traffic may be transit traffic as it passes through intermediate routers, but becomes exception traffic when it reaches its final destination router (e.g., a Telnet session to a specific router).",
+      "tags": [
+        "Junos",
+        "transit-traffic",
+        "exception-traffic"
+      ],
+      "image": "figures/fig_011_p34.png"
+    },
+    {
+      "front": "What are the two main hardware components inside a Junos device?",
+      "back": "1. Routing Engine (RE) — the \"brains,\" handles control and management planes, runs Junos, calculates routing tables. 2. Packet Forwarding Engine (PFE) — handles the forwarding plane, uses ASICs to forward packets at high speed.",
+      "tags": [
+        "Junos",
+        "hardware",
+        "RE",
+        "PFE"
+      ]
+    },
+    {
+      "front": "What is the Routing Engine (RE) responsible for?",
+      "back": "The RE runs Junos, processes routing protocol updates, calculates the best paths, builds the routing table, and programs the PFE. It also handles device configuration and management (control and management planes).",
+      "tags": [
+        "Junos",
+        "RE",
+        "routing-engine"
+      ]
+    },
+    {
+      "front": "What is the Packet Forwarding Engine (PFE) responsible for?",
+      "back": "The PFE forwards transit traffic at high speed using ASICs. It examines the destination address, consults its forwarding table (programmed by the RE), and sends packets out the correct interface.",
+      "tags": [
+        "Junos",
+        "PFE",
+        "forwarding-plane",
+        "ASIC"
+      ]
+    },
+    {
+      "front": "How does the RE program the PFE to forward packets?",
+      "back": "The RE learns routes, builds a routing table, creates a forwarding table (with exit interface info), and sends a copy of the forwarding table to the PFE over a fast internal link.",
+      "tags": [
+        "Junos",
+        "RE",
+        "PFE",
+        "forwarding-table"
+      ],
+      "image": "figures/fig_001_p36.png"
+    },
+    {
+      "front": "What is an ASIC and why is it used in the PFE?",
+      "back": "An Application-Specific Integrated Circuit (ASIC) is a custom processor optimized for forwarding packets at very high speed with low power consumption. It is ideal for the forwarding plane but not for general-purpose computing.",
+      "tags": [
+        "Junos",
+        "ASIC",
+        "PFE",
+        "hardware"
+      ]
+    },
+    {
+      "front": "What happens if the RE goes down or is being upgraded?",
+      "back": "The PFE can continue forwarding transit traffic unaffected because it has its own copy of the forwarding table. Once the RE returns to normal, the PFE resumes forwarding exception traffic to the RE.",
+      "tags": [
+        "Junos",
+        "RE",
+        "PFE",
+        "high-availability"
+      ]
+    },
+    {
+      "front": "Why is there rate limiting on the internal link between the PFE and RE?",
+      "back": "To prevent a denial-of-service (DoS) attack. If an attacker floods the device with exception traffic (e.g., packets with obscure IP options), rate limiting prevents the RE from being overwhelmed, ensuring the PFE can still forward transit traffic.",
+      "tags": [
+        "Junos",
+        "RE",
+        "PFE",
+        "rate-limiting",
+        "security"
+      ]
+    },
+    {
+      "front": "What is a daemon in the context of Junos?",
+      "back": "A daemon (called a \"process\" in Junos) is a service that runs in its own memory space, independent of other daemons. If one daemon crashes, it typically does not affect the entire OS or other daemons.",
+      "tags": [
+        "Junos",
+        "daemon",
+        "process",
+        "FreeBSD"
+      ]
+    },
+    {
+      "front": "What command shows the list of running daemons (processes) on a Junos device?",
+      "back": "show system processes (or show system processes summary for a count of running, sleeping, and total processes).",
+      "tags": [
+        "Junos",
+        "CLI",
+        "daemon",
+        "show-command"
+      ]
+    },
+    {
+      "front": "What is the purpose of the rpd daemon?",
+      "back": "The Routing Protocol Daemon (rpd) maintains routing protocol functionality, including BGP, OSPF, IS-IS, and RIP.",
+      "tags": [
+        "Junos",
+        "daemon",
+        "rpd",
+        "routing"
+      ]
+    },
+    {
+      "front": "What is the purpose of the chassisd daemon?",
+      "back": "The Chassis Daemon (chassisd) controls chassis and environmental processes (fans, power supplies, temperature monitoring, etc.).",
+      "tags": [
+        "Junos",
+        "daemon",
+        "chassisd"
+      ]
+    },
+    {
+      "front": "What is the purpose of the mgd daemon?",
+      "back": "The Management Daemon (mgd) controls management connections to the device via SSH, Telnet, or HTTPS.",
+      "tags": [
+        "Junos",
+        "daemon",
+        "mgd",
+        "management"
+      ]
+    },
+    {
+      "front": "What is the purpose of the dcd daemon?",
+      "back": "The Device Control Daemon (dcd) allows Junos to communicate with the hardware and interface cards.",
+      "tags": [
+        "Junos",
+        "daemon",
+        "dcd"
+      ]
+    },
+    {
+      "front": "How do you restart a daemon in Junos?",
+      "back": "Use the restart command followed by the full daemon name (e.g., restart routing for rpd, restart chassis-control for chassisd). Options include gracefully (default), immediately, or soft.",
+      "tags": [
+        "Junos",
+        "CLI",
+        "daemon",
+        "restart"
+      ]
+    },
+    {
+      "front": "What does the \"gracefully\" option do when restarting a daemon?",
+      "back": "It attempts to restart the daemon gently without affecting other processes. This is the default behavior if no option is specified.",
+      "tags": [
+        "Junos",
+        "daemon",
+        "restart"
+      ]
+    },
+    {
+      "front": "What does the \"immediately\" option do when restarting a daemon?",
+      "back": "It kills and restarts the daemon without delay (SIGKILL).",
+      "tags": [
+        "Junos",
+        "daemon",
+        "restart"
+      ]
+    },
+    {
+      "front": "What does the \"soft\" option do when restarting a daemon?",
+      "back": "It performs a soft reset (SIGHUP): rereads and reactivates the configuration without completely restarting the software process.",
+      "tags": [
+        "Junos",
+        "daemon",
+        "restart"
+      ]
+    },
+    {
+      "front": "What is the Juniper EX Series designed for?",
+      "back": "The EX Series is designed for enterprise campus LANs, providing Ethernet switching at the access, aggregation, and core layers.",
+      "tags": [
+        "Juniper",
+        "EX-Series",
+        "switches",
+        "enterprise"
+      ]
+    },
+    {
+      "front": "What is the Hierarchical Internetworking Model?",
+      "back": "A network design model that divides the campus LAN into three layers: Access (connects end devices), Aggregation (connects access to core, routes between VLANs), and Core (high-speed routing and connectivity to data centers/internet).",
+      "tags": [
+        "networking",
+        "campus-LAN",
+        "hierarchical-model"
+      ],
+      "image": "figures/fig_007_p17.png"
+    },
+    {
+      "front": "What is the typical function of the Access Layer in a campus LAN?",
+      "back": "The access layer provides Layer 2 connectivity to end devices (workstations, printers, phones) within the same subnet/VLAN. It may also mark frames with Class of Service (CoS) for QoS.",
+      "tags": [
+        "networking",
+        "access-layer",
+        "campus-LAN"
+      ]
+    },
+    {
+      "front": "What is the typical function of the Aggregation Layer in a campus LAN?",
+      "back": "The aggregation layer operates at Layer 3, routing packets between VLANs. It also inspects CoS markings and can prioritize traffic during congestion.",
+      "tags": [
+        "networking",
+        "aggregation-layer",
+        "campus-LAN"
+      ]
+    },
+    {
+      "front": "What is the typical function of the Core Layer in a campus LAN?",
+      "back": "The core layer is built for speed: it forwards packets as quickly as possible without deep inspection, filtering, or CoS remarking. Its goal is maximum throughput.",
+      "tags": [
+        "networking",
+        "core-layer",
+        "campus-LAN"
+      ]
+    },
+    {
+      "front": "Name some Juniper EX Series models designed for the access layer.",
+      "back": "EX2300 (24/48 port, up to 178 Gbps), EX2300-C (12 port compact, fanless), EX3400, and EX4300.",
+      "tags": [
+        "Juniper",
+        "EX-Series",
+        "access-layer"
+      ],
+      "image": "figures/fig_009_p18.png"
+    },
+    {
+      "front": "Name some Juniper EX Series models designed for the aggregation or core layer.",
+      "back": "EX4600, EX4650 (aggregation, can also be used in access). EX9200 and EX9250 (core, up to 4.8 Tbps throughput).",
+      "tags": [
+        "Juniper",
+        "EX-Series",
+        "aggregation-layer",
+        "core-layer"
+      ]
+    },
+    {
+      "front": "What is the Juniper QFX Series designed for?",
+      "back": "The QFX Series is designed for high-speed data centers with ultra-low, sub-millisecond latency. They support QFabric for fast connectivity between nodes.",
+      "tags": [
+        "Juniper",
+        "QFX-Series",
+        "data-center",
+        "low-latency"
+      ],
+      "image": "figures/fig_008_p19.png"
+    },
+    {
+      "front": "What does QSFP stand for and what is it used for?",
+      "back": "Quad Small Form-Factor Pluggable. QSFP ports can run as a single 40 Gbps port or be split into four 10 Gbps ports using a breakout cable, providing deployment flexibility.",
+      "tags": [
+        "Juniper",
+        "QFX-Series",
+        "QSFP",
+        "interfaces"
+      ]
+    },
+    {
+      "front": "What is the Juniper MX Series designed for?",
+      "back": "The MX Series is a universal routing platform ranging from small enterprise edge routers (MX5, 20 Gbps) to massive ISP core routers (MX2020, 80 Tbps). Includes the vMX virtual router for cloud/lab use.",
+      "tags": [
+        "Juniper",
+        "MX-Series",
+        "routers"
+      ],
+      "image": "figures/fig_006_p21.png"
+    },
+    {
+      "front": "What is a chassis-based router?",
+      "back": "A router comprised of modular blades (MPCs) that can be added or removed to customize functionality (e.g., switch ports, fiber/serial links, encryption). Some blades can be hot-swapped without powering down the chassis.",
+      "tags": [
+        "Juniper",
+        "MX-Series",
+        "chassis",
+        "hardware"
+      ]
+    },
+    {
+      "front": "What is the Juniper ACX Series designed for?",
+      "back": "The ACX Series is a universal metro router designed for telecommunications backhaul (e.g., connecting cell towers to the telco network). ACX routers are hardened, fanless, and can operate in harsh outdoor environments.",
+      "tags": [
+        "Juniper",
+        "ACX-Series",
+        "backhaul",
+        "telco"
+      ],
+      "image": "figures/fig_003_p22.png"
+    },
+    {
+      "front": "What is a backhaul in a telecommunications network?",
+      "back": "A backhaul is the link that connects a cell tower (or remote site) to the telecommunications provider's core network.",
+      "tags": [
+        "networking",
+        "backhaul",
+        "telco"
+      ]
+    },
+    {
+      "front": "What is the Juniper CTP Series designed for?",
+      "back": "The CTP Series is designed to support legacy serial links, T1, and E1 lines. It uses time-division multiplexing (TDM) to encapsulate multiple serial/T1/E1 streams into IP packets, allowing service providers to replace legacy infrastructure with modern IP networks.",
+      "tags": [
+        "Juniper",
+        "CTP-Series",
+        "legacy",
+        "TDM"
+      ],
+      "image": "figures/fig_012_p23.png"
+    },
+    {
+      "front": "What is time-division multiplexing (TDM)?",
+      "back": "TDM is a process where multiple data streams from different serial ports or T1/E1 lines are encapsulated together inside the same IP packet for more efficient transport over an IP network.",
+      "tags": [
+        "networking",
+        "TDM",
+        "multiplexing"
+      ]
+    },
+    {
+      "front": "What is MPLS and why is it used by service providers?",
+      "back": "Multiprotocol Label Switching (MPLS) adds a \"shim\" header (Layer 2.5) with a label used for routing. It allows service providers to keep customer traffic separated, prevent IP address conflicts between customers, and route efficiently without inspecting Layer 3 headers at every hop.",
+      "tags": [
+        "networking",
+        "MPLS",
+        "service-provider"
+      ],
+      "image": "figures/fig_004_p25.png"
+    },
+    {
+      "front": "What are CE, PE, and P routers in an MPLS network?",
+      "back": "CE (Customer Edge): customer's router. PE (Provider Edge): service provider's router that connects to the customer and pushes/pops MPLS labels. P (Provider core): routers inside the service provider network that swap MPLS labels.",
+      "tags": [
+        "networking",
+        "MPLS",
+        "CE",
+        "PE",
+        "P-router"
+      ]
+    },
+    {
+      "front": "What is the Juniper PTX Series designed for?",
+      "back": "The PTX Series is designed specifically for the core of service provider MPLS networks. PTX routers are optimized for label lookup and label swap operations with high throughput and low power consumption.",
+      "tags": [
+        "Juniper",
+        "PTX-Series",
+        "MPLS",
+        "service-provider"
+      ],
+      "image": "figures/fig_002_p26.png"
+    },
+    {
+      "front": "What is the throughput range of the PTX Series?",
+      "back": "PTX1000: up to 2.88 Tbps (2U chassis). PTX10016: up to 230.4 Tbps (18U chassis with 16 line card slots). PTX10008: half the size and throughput of the PTX10016.",
+      "tags": [
+        "Juniper",
+        "PTX-Series",
+        "throughput"
+      ]
+    },
+    {
+      "front": "What is the Juniper SRX Series?",
+      "back": "The SRX Series is Juniper's family of next-generation firewalls (NGFW). They provide stateful firewall, VPN, IPS, URL filtering, anti-virus, anti-spam, and advanced threat protection (ATP). SRX devices can also function as powerful routers.",
+      "tags": [
+        "Juniper",
+        "SRX-Series",
+        "firewall",
+        "NGFW"
+      ],
+      "image": "figures/fig_005_p16.png"
+    },
+    {
+      "front": "What is a stateful firewall?",
+      "back": "A stateful firewall tracks the state of sessions (flows). It allows return traffic for sessions initiated from the trusted network, while blocking unsolicited inbound sessions from untrusted networks.",
+      "tags": [
+        "security",
+        "firewall",
+        "stateful"
+      ]
+    },
+    {
+      "front": "What is a stateless firewall?",
+      "back": "A stateless firewall filters packets individually based on IP address, protocol, and port, without tracking session state. It cannot distinguish between a reply to an outbound session and a new inbound attack.",
+      "tags": [
+        "security",
+        "firewall",
+        "stateless"
+      ]
+    },
+    {
+      "front": "What is Unified Threat Management (UTM)?",
+      "back": "UTM is a suite of security features including firewall, IPS, anti-virus, anti-spam, URL filtering, and advanced threat protection (ATP) — all integrated into a single device.",
+      "tags": [
+        "security",
+        "UTM",
+        "firewall"
+      ]
+    },
+    {
+      "front": "What is the difference between vSRX and cSRX?",
+      "back": "vSRX: virtual SRX for public/private clouds (AWS, Google Cloud, VMware ESXi); filters Layers 2–7. cSRX: container firewall for automation (Contrail); spins up/down in <1 second; filters Layers 4–7 only.",
+      "tags": [
+        "Juniper",
+        "SRX-Series",
+        "vSRX",
+        "cSRX",
+        "virtualization"
+      ]
+    },
+    {
+      "front": "What is the throughput range of the SRX Series?",
+      "back": "SRX300: 1 Gbps VPN, 2 Gbps IPS (small branch). SRX5800: 2 Tbps routing, 200 Gbps VPN, 100 Gbps IPS (data center/service provider).",
+      "tags": [
+        "Juniper",
+        "SRX-Series",
+        "throughput"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,440 @@
+{
+  "version": 1,
+  "meta": {
+    "deck_title": "CCNP-ENT-ENCOR — Chapter 8",
+    "pdf_path": "/home/ashley/vibes/pdf2flashcard/CCNP-ENT-ENCOR.pdf",
+    "chapter": 8,
+    "pages": [
+      209,
+      238
+    ],
+    "chapter_detection": "toc",
+    "model": "claude-sonnet-4-5-20250929",
+    "created_at": "2026-04-15T18:17:09.298599+00:00",
+    "key_topic_pattern": "(?i)key\\s+topic",
+    "key_topic_excerpt_count": 5,
+    "card_count": 49
+  },
+  "cards": [
+    {
+      "front": "What is the OSPF backbone area and why is it important?",
+      "back": "Area 0 is the OSPF backbone area. It is a special area to which all other OSPF areas must connect. Area 0 provides transit connectivity between non-backbone areas. Non-backbone areas advertise routes into the backbone, and the backbone then advertises routes into other non-backbone areas.",
+      "tags": [
+        "OSPF",
+        "areas",
+        "backbone"
+      ]
+    },
+    {
+      "front": "What protocol number does OSPF use for inter-router communication?",
+      "back": "OSPF uses protocol number 89 for inter-router communication. It runs directly over IPv4.",
+      "tags": [
+        "OSPF",
+        "protocol"
+      ]
+    },
+    {
+      "front": "List the five OSPF packet types and their primary functions.",
+      "back": "1. Hello: Discover and maintain neighbors. 2. Database Description (DBD/DDP): Summarize database contents during adjacency formation. 3. Link-State Request (LSR): Request portions of a neighbor's database. 4. Link-State Update (LSU): Provide database updates (explicit LSAs). 5. Link-State Acknowledgment: Acknowledge LSA flooding.",
+      "tags": [
+        "OSPF",
+        "packets"
+      ]
+    },
+    {
+      "front": "What are the two OSPF multicast addresses and their purposes?",
+      "back": "AllSPFRouters: 224.0.0.5 (MAC 01:00:5E:00:00:05) - all OSPF routers receive these packets. AllDRouters: 224.0.0.6 (MAC 01:00:5E:00:00:06) - communication with designated routers (DRs).",
+      "tags": [
+        "OSPF",
+        "multicast"
+      ]
+    },
+    {
+      "front": "What is an OSPF Router ID (RID) and how is it selected by default?",
+      "back": "The RID is a unique 32-bit number identifying an OSPF router. By default, it is the highest IP address of any up loopback interface. If no loopback is up, it is the highest IP address of any active physical interface when the OSPF process initializes.",
+      "tags": [
+        "OSPF",
+        "RID"
+      ]
+    },
+    {
+      "front": "List the OSPF neighbor states in order from initial to fully adjacent.",
+      "back": "Down → Attempt (NBMA only) → Init → 2-Way → ExStart → Exchange → Loading → Full.",
+      "tags": [
+        "OSPF",
+        "neighbor-states"
+      ]
+    },
+    {
+      "front": "What is the purpose of a Designated Router (DR) in OSPF?",
+      "back": "The DR acts as a pseudonode on multi-access segments to reduce the number of OSPF adjacencies. Routers form full adjacencies only with the DR (and BDR), not with each other. The DR is responsible for flooding updates to all OSPF routers on that segment, reducing LSA flooding overhead.",
+      "tags": [
+        "OSPF",
+        "DR"
+      ]
+    },
+    {
+      "front": "What are the two methods to enable OSPF on an interface?",
+      "back": "1. OSPF network statement: 'network ip-address wildcard-mask area area-id' under the OSPF process. 2. Interface-specific configuration: 'ip ospf process-id area area-id' under the interface.",
+      "tags": [
+        "OSPF",
+        "configuration"
+      ]
+    },
+    {
+      "front": "What does the 'passive-interface' command do in OSPF?",
+      "back": "It prevents an interface from sending OSPF hellos and processing received OSPF packets, while still advertising the network segment into the LSDB. This prevents unauthorized OSPF routers from forming adjacencies on that segment.",
+      "tags": [
+        "OSPF",
+        "passive-interface",
+        "security"
+      ]
+    },
+    {
+      "front": "List the key requirements for OSPF neighbor adjacency formation.",
+      "back": "Unique RIDs, common subnet, matching MTUs, matching area ID, matching DR enablement, matching hello and dead timers, matching authentication (if any), and matching area type flags.",
+      "tags": [
+        "OSPF",
+        "neighbor-adjacency",
+        "requirements"
+      ]
+    },
+    {
+      "front": "What command displays OSPF-enabled interfaces and their states?",
+      "back": "'show ip ospf interface [brief | interface-id]'. The brief option shows a summary table with interface, PID, area, IP address/mask, cost, state, and neighbor counts.",
+      "tags": [
+        "OSPF",
+        "verification",
+        "commands"
+      ]
+    },
+    {
+      "front": "What do the 'Nbrs F/C' columns mean in 'show ip ospf interface brief'?",
+      "back": "Nbrs F = number of fully adjacent neighbors. Nbrs C = number of neighbors detected and in 2-Way state (total count of OSPF neighbors on that segment).",
+      "tags": [
+        "OSPF",
+        "verification"
+      ]
+    },
+    {
+      "front": "How do you advertise a default route in OSPF?",
+      "back": "Use 'default-information originate [always] [metric metric-value] [metric-type type-value]' under the OSPF process. The 'always' keyword advertises a default route even if one doesn't exist in the RIB. The default route appears as an OSPF external route (O*E2 by default).",
+      "tags": [
+        "OSPF",
+        "default-route"
+      ]
+    },
+    {
+      "front": "What is the OSPF interface cost formula and the default reference bandwidth?",
+      "back": "Cost = Reference Bandwidth / Interface Bandwidth. The default reference bandwidth is 100 Mbps. This means FastEthernet, GigabitEthernet, and 10GigE all have a cost of 1 by default.",
+      "tags": [
+        "OSPF",
+        "cost",
+        "metric"
+      ]
+    },
+    {
+      "front": "How do you change the OSPF reference bandwidth and why would you do it?",
+      "back": "Use 'auto-cost reference-bandwidth bandwidth-in-mbps' under the OSPF process. Change it to differentiate between higher-speed interfaces (e.g., GigE vs 10GigE). This should be set consistently on all OSPF routers to prevent routing loops.",
+      "tags": [
+        "OSPF",
+        "cost",
+        "optimization"
+      ]
+    },
+    {
+      "front": "What are the default OSPF hello and dead interval timers for broadcast networks?",
+      "back": "Hello interval: 10 seconds. Dead interval: 40 seconds (4 times the hello interval).",
+      "tags": [
+        "OSPF",
+        "timers"
+      ]
+    },
+    {
+      "front": "How do you manually configure OSPF hello and dead interval timers?",
+      "back": "Hello: 'ip ospf hello-interval 1-65535' (seconds). Dead: 'ip ospf dead-interval 1-65535' (seconds). Both are configured under the interface. Timers must match for neighbors to become adjacent.",
+      "tags": [
+        "OSPF",
+        "timers",
+        "configuration"
+      ]
+    },
+    {
+      "front": "Describe the OSPF DR/BDR election process.",
+      "back": "Election occurs during the 2-Way state. The router with the highest OSPF priority (1-255, default 1) becomes DR. If priorities tie, the highest RID wins. After DR is elected, the same process selects the BDR (excluding the DR). DR/BDR roles cannot be preempted; re-election only occurs if the DR or BDR fails.",
+      "tags": [
+        "OSPF",
+        "DR",
+        "election"
+      ]
+    },
+    {
+      "front": "How do you prevent a router from becoming the DR on a segment?",
+      "back": "Set the interface OSPF priority to 0 using 'ip ospf priority 0' under the interface. A priority of 0 removes the interface from DR/BDR elections immediately.",
+      "tags": [
+        "OSPF",
+        "DR",
+        "configuration"
+      ]
+    },
+    {
+      "front": "What is the OSPF wait timer and when does it apply?",
+      "back": "The wait timer (default equals the dead interval) is initiated when OSPF hello packets do not contain a DR/BDR for a segment. It allows all routers on a segment to fully initialize before participating in the DR election. It starts when OSPF first starts on an interface.",
+      "tags": [
+        "OSPF",
+        "DR",
+        "timers"
+      ]
+    },
+    {
+      "front": "List the five OSPF network types and their default interfaces.",
+      "back": "1. Broadcast (Ethernet). 2. Non-broadcast (Frame Relay main/multipoint). 3. Point-to-point (serial HDLC/PPP, GRE tunnels, FR point-to-point subinterfaces). 4. Point-to-multipoint (not default on any). 5. Loopback (loopback interfaces).",
+      "tags": [
+        "OSPF",
+        "network-types"
+      ]
+    },
+    {
+      "front": "Compare OSPF broadcast vs point-to-point network types.",
+      "back": "Broadcast: requires DR/BDR, hello 10s, dead 40s, used on multi-access media like Ethernet. Point-to-point: no DR/BDR, hello 10s, dead 40s, used on serial links, forms adjacencies faster (no wait timer or DR election).",
+      "tags": [
+        "OSPF",
+        "network-types",
+        "comparison"
+      ]
+    },
+    {
+      "front": "What is special about the OSPF loopback network type?",
+      "back": "The loopback network type always advertises the interface as a /32 host route, regardless of the configured subnet mask. It is the default for loopback interfaces and can only be used on loopback interfaces.",
+      "tags": [
+        "OSPF",
+        "network-types",
+        "loopback"
+      ]
+    },
+    {
+      "front": "How do you change an interface to OSPF point-to-point network type and why?",
+      "back": "Use 'ip ospf network point-to-point' under the interface. This is useful on Ethernet links with only two OSPF speakers to form adjacencies faster (no DR election or wait timer) and simplify SPF computation.",
+      "tags": [
+        "OSPF",
+        "network-types",
+        "optimization"
+      ]
+    },
+    {
+      "front": "What command statically sets the OSPF Router ID?",
+      "back": "'router-id router-id' under the OSPF process. The RID is four octets (typically formatted like an IPv4 address). Use 'clear ip ospf process' to restart OSPF and apply the new RID.",
+      "tags": [
+        "OSPF",
+        "RID",
+        "configuration"
+      ]
+    },
+    {
+      "front": "What is the difference between an OSPF neighbor and an adjacent neighbor?",
+      "back": "An OSPF neighbor is any router sharing a common OSPF-enabled network link. An adjacent neighbor is one that shares a synchronized OSPF database (in Full state). Not all neighbors become adjacent (e.g., DROTHERs don't form full adjacency with each other).",
+      "tags": [
+        "OSPF",
+        "neighbors",
+        "adjacency"
+      ]
+    },
+    {
+      "front": "What does the OSPF 2-Way state indicate?",
+      "back": "Bidirectional communication has been established between neighbors. If a DR or BDR is needed, the election occurs during this state. For DROTHERs on broadcast segments, they remain in 2-Way state with each other (not Full).",
+      "tags": [
+        "OSPF",
+        "neighbor-states"
+      ]
+    },
+    {
+      "front": "What command shows OSPF neighbors and their states?",
+      "back": "'show ip ospf neighbor [detail]'. Output includes Neighbor ID (RID), priority, state (with DR/BDR/DROTHER role), dead time remaining, neighbor address, and local interface.",
+      "tags": [
+        "OSPF",
+        "verification",
+        "commands"
+      ]
+    },
+    {
+      "front": "What command displays only OSPF routes in the routing table?",
+      "back": "'show ip route ospf'. OSPF routes are marked with 'O' (intra-area), 'O IA' (inter-area), 'O E1/E2' (external type 1/2), or 'O N1/N2' (NSSA external).",
+      "tags": [
+        "OSPF",
+        "verification",
+        "routing"
+      ]
+    },
+    {
+      "front": "What is the default administrative distance for OSPF routes?",
+      "back": "110. This appears as the first number in brackets in the routing table (e.g., [110/2] where 110 is AD and 2 is the metric).",
+      "tags": [
+        "OSPF",
+        "administrative-distance"
+      ]
+    },
+    {
+      "front": "How does OSPF detect neighbor failure?",
+      "back": "OSPF uses hello packets and the dead interval timer. If a router doesn't receive a hello from a neighbor before the dead timer expires (default 4× hello interval), it declares the neighbor down and immediately sends LSAs reflecting the topology change.",
+      "tags": [
+        "OSPF",
+        "failure-detection"
+      ]
+    },
+    {
+      "front": "What is the LSDB and how does it relate to the SPF tree?",
+      "back": "The Link-State Database (LSDB) contains all LSAs and provides a complete topology map. All routers in an area have identical LSDBs. Each router runs the Dijkstra SPF algorithm on the LSDB to build its own SPF tree (shortest path tree) with itself as the root.",
+      "tags": [
+        "OSPF",
+        "LSDB",
+        "SPF"
+      ]
+    },
+    {
+      "front": "What is the difference between OSPFv2 and OSPFv3?",
+      "back": "OSPFv2 (RFC 2328) supports IPv4. OSPFv3 (RFC 5340) modifies the original structure to support IPv6. Both are link-state protocols with similar concepts but different packet formats.",
+      "tags": [
+        "OSPF",
+        "versions"
+      ]
+    },
+    {
+      "front": "Do OSPF process IDs need to match between routers to form adjacencies?",
+      "back": "No. OSPF process IDs are locally significant and do not need to match. However, they are often kept the same for operational consistency.",
+      "tags": [
+        "OSPF",
+        "process-ID"
+      ]
+    },
+    {
+      "front": "What happens when you configure 'passive-interface default' in OSPF?",
+      "back": "All interfaces become passive (no OSPF hellos sent, no OSPF packets processed). You must then use 'no passive-interface interface-id' to selectively enable OSPF on specific interfaces.",
+      "tags": [
+        "OSPF",
+        "passive-interface",
+        "configuration"
+      ]
+    },
+    {
+      "front": "How does OSPF handle secondary IP addresses on interfaces?",
+      "back": "With network statements: secondary networks are added to LSDB only if they match a network statement in the same area. With interface-specific config: use 'ip ospf process-id area area-id secondaries none' to exclude secondaries.",
+      "tags": [
+        "OSPF",
+        "secondary-addresses"
+      ]
+    },
+    {
+      "front": "What is a DROTHER in OSPF?",
+      "back": "A DROTHER is a router on a DR-enabled segment that is neither the DR nor the BDR. DROTHERs form full adjacency only with the DR and BDR, remaining in 2-Way state with other DROTHERs.",
+      "tags": [
+        "OSPF",
+        "DR",
+        "terminology"
+      ]
+    },
+    {
+      "front": "How do you manually set the OSPF cost on an interface?",
+      "back": "Use 'ip ospf cost 1-65535' under the interface configuration. This overrides the automatic cost calculation based on bandwidth.",
+      "tags": [
+        "OSPF",
+        "cost",
+        "configuration"
+      ]
+    },
+    {
+      "front": "What is the maximum OSPF interface cost value and why?",
+      "back": "65,535. This is because the OSPF LSA metric field is 16 bits. However, the total path metric can exceed this value as all link metrics are summed locally.",
+      "tags": [
+        "OSPF",
+        "cost",
+        "limits"
+      ]
+    },
+    {
+      "front": "Describe the LSA flooding process with a DR.",
+      "back": "1. Router sends updated LSA to AllDRouters (224.0.0.6), received by DR and BDR. 2. DR sends unicast acknowledgment to originating router. 3. DR floods LSA to all routers on segment via AllSPFRouters (224.0.0.5).",
+      "tags": [
+        "OSPF",
+        "DR",
+        "LSA-flooding"
+      ]
+    },
+    {
+      "front": "What command restarts the OSPF process and when would you use it?",
+      "back": "'clear ip ospf process'. Use it to apply a new RID or to force a DR/BDR re-election after changing interface priorities. This disrupts OSPF adjacencies temporarily.",
+      "tags": [
+        "OSPF",
+        "commands",
+        "troubleshooting"
+      ]
+    },
+    {
+      "front": "What is the formula for calculating the number of OSPF adjacencies on a multi-access segment without a DR?",
+      "back": "n(n-1)/2, where n is the number of routers. For example, 4 routers = 4(3)/2 = 6 adjacencies. This demonstrates why a DR is needed on multi-access segments.",
+      "tags": [
+        "OSPF",
+        "DR",
+        "scalability"
+      ]
+    },
+    {
+      "front": "What are the default hello and dead timers for OSPF non-broadcast network types?",
+      "back": "Hello interval: 30 seconds. Dead interval: 120 seconds. These are different from broadcast networks (10/40 seconds).",
+      "tags": [
+        "OSPF",
+        "timers",
+        "network-types"
+      ]
+    },
+    {
+      "front": "What OSPF features support scalability and classless routing?",
+      "back": "OSPF supports VLSM (variable-length subnet masking), route summarization, authentication, and external route tagging. It is a classless routing protocol.",
+      "tags": [
+        "OSPF",
+        "features"
+      ]
+    },
+    {
+      "front": "What information is contained in OSPF hello packets?",
+      "back": "Router ID, authentication options, area ID, interface address mask, interface priority, hello interval, dead interval, DR and BDR IP addresses, and list of active neighbors.",
+      "tags": [
+        "OSPF",
+        "hello-packets"
+      ]
+    },
+    {
+      "front": "When does OSPF use the ExStart, Exchange, and Loading states?",
+      "back": "ExStart: routers identify master/slave for LSDB synchronization. Exchange: routers exchange link states using DBD packets. Loading: LSR packets request more recent LSAs discovered in Exchange state. These occur when forming full adjacency.",
+      "tags": [
+        "OSPF",
+        "neighbor-states",
+        "adjacency"
+      ]
+    },
+    {
+      "front": "What is the Init state in OSPF neighbor formation?",
+      "back": "A hello packet has been received from another router, but bidirectional communication has not yet been established (the local router hasn't seen its own RID in the neighbor's hello packet).",
+      "tags": [
+        "OSPF",
+        "neighbor-states"
+      ]
+    },
+    {
+      "front": "How do you verify OSPF timers on an interface?",
+      "back": "Use 'show ip ospf interface [interface-id]'. Look for the line 'Timer intervals configured, Hello X, Dead Y, Wait Z, Retransmit R'.",
+      "tags": [
+        "OSPF",
+        "verification",
+        "timers"
+      ]
+    },
+    {
+      "front": "What does 'Attached via Network Statement' mean in 'show ip ospf interface' output?",
+      "back": "It indicates that OSPF was enabled on this interface through a network statement under the OSPF process, rather than through interface-specific configuration ('ip ospf' command).",
+      "tags": [
+        "OSPF",
+        "verification"
+      ]
+    }
+  ]
+}

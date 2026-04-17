@@ -1,0 +1,287 @@
+{
+  "version": 1,
+  "meta": {
+    "deck_title": "CCNP-ENT-ENCOR — Chapter 4",
+    "pdf_path": "/home/ashley/vibes/pdf2flashcard/CCNP-ENT-ENCOR.pdf",
+    "chapter": 4,
+    "pages": [
+      123,
+      136
+    ],
+    "chapter_detection": "toc",
+    "model": "claude-sonnet-4-5-20250929",
+    "created_at": "2026-04-15T09:48:30.401632+00:00",
+    "key_topic_pattern": "(?i)key\\s+topic",
+    "key_topic_excerpt_count": 5,
+    "card_count": 30
+  },
+  "cards": [
+    {
+      "front": "What is Common Spanning Tree (CST)?",
+      "back": "The original 802.1D standard that supports only one STP instance for an entire switch network. All VLANs use the same topology, making it impossible to load balance traffic across links by blocking specific VLANs on different links.",
+      "tags": [
+        "MST",
+        "CST",
+        "STP"
+      ]
+    },
+    {
+      "front": "What problem does MST solve compared to PVST+?",
+      "back": "MST reduces CPU and memory resources needed for environments with large numbers of VLANs by mapping multiple VLANs onto a single STP tree (MST instance) instead of maintaining a separate STP topology for each VLAN.",
+      "tags": [
+        "MST",
+        "PVST+",
+        "scalability"
+      ]
+    },
+    {
+      "front": "What is an MST instance (MSTI)?",
+      "back": "A single STP tree in MST that can have one or multiple VLANs mapped to it. This allows multiple VLANs to share the same spanning tree topology, reducing the number of STP calculations required.",
+      "tags": [
+        "MST",
+        "MSTI"
+      ]
+    },
+    {
+      "front": "What is an MST region?",
+      "back": "A grouping of MST switches with the same high-level configuration (region name, revision number, and VLAN-to-instance mappings). An MST region appears as a single virtual switch to external switches.",
+      "tags": [
+        "MST",
+        "MST-region"
+      ]
+    },
+    {
+      "front": "What is the Internal Spanning Tree (IST)?",
+      "back": "The special STP instance in MST that is always instance 0. The IST runs on all switch port interfaces for switches in the MST region, regardless of VLANs. Additional MSTI information is nested in IST BPDUs.",
+      "tags": [
+        "MST",
+        "IST",
+        "instance-0"
+      ]
+    },
+    {
+      "front": "How many MST instances does Cisco support by default?",
+      "back": "Cisco supports up to 16 MST instances by default. Instance 0 is always the IST, so instances 1 to 15 can support other VLANs.",
+      "tags": [
+        "MST",
+        "MSTI",
+        "limits"
+      ]
+    },
+    {
+      "front": "What command enables MST mode on a Cisco switch?",
+      "back": "spanning-tree mode mst",
+      "tags": [
+        "MST",
+        "configuration",
+        "commands"
+      ]
+    },
+    {
+      "front": "What are the three parameters that define an MST region?",
+      "back": "1) Region name, 2) Revision number, and 3) VLAN-to-instance mappings. All three must match exactly for switches to be in the same MST region.",
+      "tags": [
+        "MST",
+        "MST-region",
+        "configuration"
+      ]
+    },
+    {
+      "front": "What commands configure the MST region name and revision number?",
+      "back": "Enter MST configuration mode with 'spanning-tree mst configuration', then use 'name mst-region-name' and 'revision version'.",
+      "tags": [
+        "MST",
+        "configuration",
+        "commands"
+      ]
+    },
+    {
+      "front": "How do you assign VLANs to an MST instance?",
+      "back": "Enter MST configuration mode with 'spanning-tree mst configuration', then use 'instance instance-number vlan vlan-id'. By default, all VLANs are assigned to instance 0.",
+      "tags": [
+        "MST",
+        "VLAN",
+        "configuration"
+      ]
+    },
+    {
+      "front": "What command verifies the MST configuration including region name, revision, and VLAN mappings?",
+      "back": "show spanning-tree mst configuration",
+      "tags": [
+        "MST",
+        "verification",
+        "commands"
+      ]
+    },
+    {
+      "front": "How is the MST bridge priority value displayed?",
+      "back": "The priority value is the configured switch priority plus the MST instance number (sys-id-ext). For example, priority 24576 for instance 1 displays as 24577.",
+      "tags": [
+        "MST",
+        "priority",
+        "bridge-ID"
+      ]
+    },
+    {
+      "front": "What two methods can set MST instance priority?",
+      "back": "1) 'spanning-tree mst instance-number priority priority' (0-61440 in increments of 4096), or 2) 'spanning-tree mst instance-number root {primary | secondary}' (sets to 24576 or 28672).",
+      "tags": [
+        "MST",
+        "priority",
+        "configuration"
+      ]
+    },
+    {
+      "front": "What command changes the MST interface cost for a specific instance?",
+      "back": "spanning-tree mst instance-number cost cost (interface configuration mode)",
+      "tags": [
+        "MST",
+        "tuning",
+        "commands"
+      ]
+    },
+    {
+      "front": "What command changes the MST interface priority for a specific instance?",
+      "back": "spanning-tree mst instance-number port-priority priority (interface configuration mode)",
+      "tags": [
+        "MST",
+        "tuning",
+        "commands"
+      ]
+    },
+    {
+      "front": "What is a common misconfiguration when assigning VLANs to the IST (instance 0)?",
+      "back": "The IST operates across all links regardless of VLAN assignment. If access VLANs are mapped to instance 0, the IST topology may introduce unexpected blocking ports that don't align with the access layer design.",
+      "tags": [
+        "MST",
+        "IST",
+        "troubleshooting"
+      ]
+    },
+    {
+      "front": "What is the solution when IST topology causes unexpected blocking for access VLANs?",
+      "back": "Either: 1) Move the VLAN to an MSTI instance other than IST so topology is based on links in use by that MSTI, or 2) Allow VLANs associated with IST on all interswitch trunk links.",
+      "tags": [
+        "MST",
+        "IST",
+        "troubleshooting"
+      ]
+    },
+    {
+      "front": "What is the trunk link pruning rule for MST?",
+      "back": "Only prune all VLANs in the same MSTI together on a trunk link. Pruning some VLANs from an MSTI on one link while leaving others can break connectivity because the MSTI topology doesn't change.",
+      "tags": [
+        "MST",
+        "trunking",
+        "troubleshooting"
+      ]
+    },
+    {
+      "front": "What is an MST region boundary?",
+      "back": "Any port that connects to a switch in a different MST region or that connects to 802.1D or 802.1W (PVST+/RSTP) BPDUs. MSTIs never interact outside the region boundary.",
+      "tags": [
+        "MST",
+        "MST-region",
+        "boundary"
+      ]
+    },
+    {
+      "front": "What is the PVST simulation mechanism?",
+      "back": "A feature that allows MST to interact with PVST+/RSTP at region boundaries by sending out PVST+ BPDUs (one for each VLAN) using information from the IST, since PVST+ topologies don't understand IST BPDU structure.",
+      "tags": [
+        "MST",
+        "PVST+",
+        "interoperability"
+      ]
+    },
+    {
+      "front": "How does an MST boundary switch handle incoming PVST+ BPDUs?",
+      "back": "The MST boundary does not map VLANs to appropriate MSTIs. Instead, it maps the PVST+ BPDU from VLAN 1 to the IST instance. The PVST simulation mechanism engages only when PVST BPDUs are received.",
+      "tags": [
+        "MST",
+        "PVST+",
+        "boundary"
+      ]
+    },
+    {
+      "front": "What are the two design scenarios when integrating MST with PVST+/RSTP?",
+      "back": "1) The MST region is the root bridge for all VLANs, or 2) The MST region is not the root bridge for any VLAN. Mixed scenarios are not supported.",
+      "tags": [
+        "MST",
+        "PVST+",
+        "design"
+      ]
+    },
+    {
+      "front": "What happens when MST region is the root bridge for all VLANs in a PVST+ topology?",
+      "back": "The MST region appears as a single entity. MST boundary ports flood the same IST BPDU to all VLANs. PVST+ switches detect alternate links and place them into blocking state. PVST+ switches can load balance by adjusting port costs per VLAN.",
+      "tags": [
+        "MST",
+        "PVST+",
+        "root-bridge"
+      ]
+    },
+    {
+      "front": "What happens when MST region is NOT the root bridge in a PVST+ topology?",
+      "back": "MST boundary ports can only block or forward for all VLANs (no per-VLAN load balancing). Only VLAN 1 PVST BPDU is used for IST. The IST instance must remain consistent across all VLANs.",
+      "tags": [
+        "MST",
+        "PVST+",
+        "design"
+      ]
+    },
+    {
+      "front": "What is the PVST simulation check?",
+      "back": "If an MST switch detects a better BPDU for a specific VLAN on a boundary port, it uses BPDU guard to block the port, placing it in a root inconsistent state. This ensures a loop-free topology even if it isolates downstream switches.",
+      "tags": [
+        "MST",
+        "PVST+",
+        "PVST-simulation-check"
+      ]
+    },
+    {
+      "front": "What command displays MST status for all instances?",
+      "back": "show spanning-tree mst [instance-number] - Shows consolidated view with VLANs mapped to each instance. Optional instance-number restricts output to specific instance.",
+      "tags": [
+        "MST",
+        "verification",
+        "commands"
+      ]
+    },
+    {
+      "front": "What command shows MST information for a specific interface?",
+      "back": "show spanning-tree mst interface interface-id - Displays role, status, cost, priority for all instances on that interface, plus edge port, BPDU filter/guard settings.",
+      "tags": [
+        "MST",
+        "verification",
+        "commands"
+      ]
+    },
+    {
+      "front": "What are the key terms defined in Chapter 4?",
+      "back": "Common Spanning Tree (CST), Internal Spanning Tree (IST), MST instance (MSTI), MST region, MST region boundary, PVST simulation check.",
+      "tags": [
+        "MST",
+        "terminology"
+      ]
+    },
+    {
+      "front": "What is the basic MST configuration sequence?",
+      "back": "1) Enable MST mode, 2) (Optional) Set instance priority, 3) Enter MST config mode and assign VLANs to instances, 4) Set revision number, 5) (Optional) Set region name.",
+      "tags": [
+        "MST",
+        "configuration",
+        "workflow"
+      ]
+    },
+    {
+      "front": "How does MST minimize STP traffic compared to PVST+?",
+      "back": "MST advertises only one set of BPDUs (the IST BPDUs) regardless of the number of instances. Information about other MSTIs is nested within the IST BPDU, reducing overall BPDU traffic.",
+      "tags": [
+        "MST",
+        "PVST+",
+        "efficiency"
+      ]
+    }
+  ]
+}

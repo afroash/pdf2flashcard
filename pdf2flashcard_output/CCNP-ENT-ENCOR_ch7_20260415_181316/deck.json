@@ -1,0 +1,383 @@
+{
+  "version": 1,
+  "meta": {
+    "deck_title": "CCNP-ENT-ENCOR — Chapter 7",
+    "pdf_path": "/home/ashley/vibes/pdf2flashcard/CCNP-ENT-ENCOR.pdf",
+    "chapter": 7,
+    "pages": [
+      193,
+      208
+    ],
+    "chapter_detection": "toc",
+    "model": "claude-sonnet-4-5-20250929",
+    "created_at": "2026-04-15T18:14:25.517684+00:00",
+    "key_topic_pattern": "(?i)key\\s+topic",
+    "key_topic_excerpt_count": 5,
+    "card_count": 41
+  },
+  "cards": [
+    {
+      "front": "What protocol number does EIGRP use to identify its packets?",
+      "back": "88. EIGRP uses IP protocol number 88 for inter-router communication.",
+      "tags": [
+        "EIGRP",
+        "fundamentals"
+      ]
+    },
+    {
+      "front": "How many packet types does EIGRP use for inter-router communication, and what are they?",
+      "back": "Five packet types: (1) Hello - neighbor discovery and keepalive, (2) Request - get specific information, (3) Update - transmit routing information, (4) Query - search for alternate paths during convergence, (5) Reply - response to query packets.",
+      "tags": [
+        "EIGRP",
+        "packet-types"
+      ]
+    },
+    {
+      "front": "What is an EIGRP successor?",
+      "back": "The first next-hop router for the successor route (the route with the lowest path metric to reach a destination prefix).",
+      "tags": [
+        "EIGRP",
+        "terminology"
+      ]
+    },
+    {
+      "front": "What is an EIGRP successor route?",
+      "back": "The route with the lowest path metric to reach a destination. This is the best path installed in the routing table.",
+      "tags": [
+        "EIGRP",
+        "terminology"
+      ]
+    },
+    {
+      "front": "What is the EIGRP Feasible Distance (FD)?",
+      "back": "The metric value for the lowest-metric path to reach a destination. It is calculated locally using EIGRP's metric formula.",
+      "tags": [
+        "EIGRP",
+        "terminology",
+        "metrics"
+      ]
+    },
+    {
+      "front": "What is the EIGRP Reported Distance (RD)?",
+      "back": "The distance reported by a router to reach a prefix. The RD is the feasible distance for the advertising router (the neighbor's metric to the destination).",
+      "tags": [
+        "EIGRP",
+        "terminology",
+        "metrics"
+      ]
+    },
+    {
+      "front": "What is the EIGRP feasibility condition?",
+      "back": "For a route to be considered a backup route (feasible successor), the reported distance (RD) received for that route must be less than the feasible distance (FD) calculated locally. This guarantees a loop-free path.",
+      "tags": [
+        "EIGRP",
+        "terminology",
+        "loop-prevention"
+      ]
+    },
+    {
+      "front": "What is an EIGRP feasible successor?",
+      "back": "A route that satisfies the feasibility condition (RD < FD) and is maintained as a loop-free backup route. It can be instantly promoted to successor if the primary path fails.",
+      "tags": [
+        "EIGRP",
+        "terminology",
+        "convergence"
+      ]
+    },
+    {
+      "front": "What information does the EIGRP topology table contain?",
+      "back": "Network prefixes, EIGRP neighbors that advertised each prefix, metrics from each neighbor (RD, hop count), and values for calculating metrics (load, reliability, total delay, minimum bandwidth).",
+      "tags": [
+        "EIGRP",
+        "topology-table"
+      ]
+    },
+    {
+      "front": "What multicast address does EIGRP use for neighbor communication?",
+      "back": "224.0.0.10. EIGRP uses multicast when possible and unicast when necessary.",
+      "tags": [
+        "EIGRP",
+        "fundamentals",
+        "addressing"
+      ]
+    },
+    {
+      "front": "What is the EIGRP classic metric formula with default K values?",
+      "back": "Metric = 256 × [(10^7 / minimum bandwidth in kbps) + (total delay in tens of microseconds)]. By default, only bandwidth and delay are used (K1=1, K3=1, K2=K4=K5=0).",
+      "tags": [
+        "EIGRP",
+        "metrics",
+        "classic-metrics"
+      ]
+    },
+    {
+      "front": "What are the default EIGRP K values?",
+      "back": "K1 = 1, K3 = 1, K2 = 0, K4 = 0, K5 = 0. This means only bandwidth and delay are used in the metric calculation by default.",
+      "tags": [
+        "EIGRP",
+        "metrics",
+        "K-values"
+      ]
+    },
+    {
+      "front": "What is the reference bandwidth used in EIGRP classic metrics?",
+      "back": "10 Gbps (10^7 kbps or 10,000,000 kbps). This is used in the bandwidth portion of the metric formula.",
+      "tags": [
+        "EIGRP",
+        "metrics",
+        "classic-metrics"
+      ]
+    },
+    {
+      "front": "What interface parameter can be modified to manipulate EIGRP path selection without impacting other routing protocols like OSPF?",
+      "back": "Interface delay. Modifying delay affects only EIGRP, whereas changing bandwidth can impact QoS and other routing protocols.",
+      "tags": [
+        "EIGRP",
+        "metrics",
+        "tuning"
+      ]
+    },
+    {
+      "front": "What is the default EIGRP hello timer for high-speed interfaces?",
+      "back": "5 seconds. For slow-speed interfaces (T1 or lower), the default is 60 seconds.",
+      "tags": [
+        "EIGRP",
+        "timers",
+        "hello"
+      ]
+    },
+    {
+      "front": "What is the default EIGRP hold time?",
+      "back": "3 times the hello interval: 15 seconds for high-speed interfaces and 180 seconds for slow-speed interfaces. If the hold timer expires without receiving a hello, the neighbor is declared down.",
+      "tags": [
+        "EIGRP",
+        "timers",
+        "hold-time"
+      ]
+    },
+    {
+      "front": "What does it mean when an EIGRP route is in a passive (P) state?",
+      "back": "The route is stable and has been identified with a valid path. The topology is not changing for this prefix.",
+      "tags": [
+        "EIGRP",
+        "convergence",
+        "route-states"
+      ]
+    },
+    {
+      "front": "What does it mean when an EIGRP route is in an active (A) state?",
+      "back": "The route is undergoing path recomputation. EIGRP is actively searching for a new path by sending query packets to neighbors.",
+      "tags": [
+        "EIGRP",
+        "convergence",
+        "route-states"
+      ]
+    },
+    {
+      "front": "How does EIGRP indicate that path computation is required for a specific route?",
+      "back": "EIGRP sends out a query packet with the delay set to infinity, indicating the route has been lost and neighbors need to respond with their path information or lack thereof.",
+      "tags": [
+        "EIGRP",
+        "convergence",
+        "query"
+      ]
+    },
+    {
+      "front": "What happens when EIGRP loses its successor and a feasible successor exists?",
+      "back": "The feasible successor instantly becomes the successor route, providing immediate convergence. The router then sends an update packet with the new metrics.",
+      "tags": [
+        "EIGRP",
+        "convergence",
+        "failover"
+      ]
+    },
+    {
+      "front": "What is the EIGRP query process when no feasible successor exists?",
+      "back": "The route goes active, and the router sends query packets (with delay set to infinity) to all EIGRP neighbors. Neighbors respond with replies, and the process continues downstream until a query boundary is established.",
+      "tags": [
+        "EIGRP",
+        "convergence",
+        "query-process"
+      ]
+    },
+    {
+      "front": "What establishes an EIGRP query boundary?",
+      "back": "A router that does not mark the prefix as active, either because: (1) it has no route to the prefix, or (2) the query did not come from the successor (it has an alternate path).",
+      "tags": [
+        "EIGRP",
+        "convergence",
+        "query-boundary"
+      ]
+    },
+    {
+      "front": "What is EIGRP unequal-cost load balancing?",
+      "back": "EIGRP can install both successor routes and feasible successors into the RIB for load balancing, even when they have different metrics. This is controlled by the variance multiplier.",
+      "tags": [
+        "EIGRP",
+        "load-balancing",
+        "variance"
+      ]
+    },
+    {
+      "front": "How is the EIGRP variance multiplier calculated?",
+      "back": "Divide the feasible successor's FD by the successor route's FD, then round up to the nearest whole number. Any feasible successor with FD less than (successor FD × variance) is installed in the RIB.",
+      "tags": [
+        "EIGRP",
+        "load-balancing",
+        "variance"
+      ]
+    },
+    {
+      "front": "Why were EIGRP wide metrics introduced?",
+      "back": "To address scalability issues with higher-speed interfaces. Classic metrics couldn't differentiate between interfaces faster than 10 Gbps due to the 10 Gbps reference bandwidth and delay measured in tens of microseconds.",
+      "tags": [
+        "EIGRP",
+        "wide-metrics",
+        "scalability"
+      ]
+    },
+    {
+      "front": "What are the key differences between EIGRP classic and wide metrics?",
+      "back": "Wide metrics: (1) scale by 65,535 instead of 256, (2) support up to 655 Tbps interface speeds, (3) measure latency in picoseconds instead of microseconds, (4) include K6 for extended attributes (jitter, energy).",
+      "tags": [
+        "EIGRP",
+        "wide-metrics",
+        "classic-metrics"
+      ]
+    },
+    {
+      "front": "Are EIGRP classic and wide metrics compatible?",
+      "back": "Yes, they are backward compatible. As long as K1-K5 values match and K6 is not set, routers using different metric styles can form adjacencies. EIGRP automatically scales/unscales metrics as needed.",
+      "tags": [
+        "EIGRP",
+        "wide-metrics",
+        "compatibility"
+      ]
+    },
+    {
+      "front": "What is an EIGRP autonomous system (AS)?",
+      "back": "A common routing domain where routers use the same metric calculation and exchange routes. Each EIGRP process operates under an AS number. Note: This is different from a BGP AS.",
+      "tags": [
+        "EIGRP",
+        "autonomous-system",
+        "fundamentals"
+      ]
+    },
+    {
+      "front": "Can a router participate in multiple EIGRP autonomous systems?",
+      "back": "Yes. A router can run multiple EIGRP processes, each with a different AS number. Each process maintains an independent topology table and does not automatically share routes between AS numbers.",
+      "tags": [
+        "EIGRP",
+        "autonomous-system",
+        "multiple-processes"
+      ]
+    },
+    {
+      "front": "How does EIGRP route summarization work?",
+      "back": "EIGRP summarizes on an interface basis. A summary aggregate is configured per interface; prefixes within the aggregate are suppressed, and only the summary is advertised. Summarization creates a query boundary.",
+      "tags": [
+        "EIGRP",
+        "summarization"
+      ]
+    },
+    {
+      "front": "Does EIGRP automatically summarize routes at network boundaries?",
+      "back": "No (in modern IOS). EIGRP summarization must be manually configured on specific interfaces. Auto-summary was disabled by default in later IOS versions.",
+      "tags": [
+        "EIGRP",
+        "summarization",
+        "configuration"
+      ]
+    },
+    {
+      "front": "What are the benefits of EIGRP route summarization?",
+      "back": "Smaller routing tables, reduced query domain (creates query boundaries), faster convergence, reduced bandwidth and CPU usage for routing updates.",
+      "tags": [
+        "EIGRP",
+        "summarization",
+        "benefits"
+      ]
+    },
+    {
+      "front": "What is DUAL in EIGRP?",
+      "back": "Diffusing Update Algorithm - the algorithm EIGRP uses to identify network paths and enable fast convergence using precalculated loop-free backup paths (feasible successors).",
+      "tags": [
+        "EIGRP",
+        "DUAL",
+        "fundamentals"
+      ]
+    },
+    {
+      "front": "What EIGRP path attributes are propagated in update packets?",
+      "back": "Hop count (increments each hop), minimum bandwidth (decreases to slowest link), total delay (cumulative), and reported distance (changes at each router).",
+      "tags": [
+        "EIGRP",
+        "attributes",
+        "propagation"
+      ]
+    },
+    {
+      "front": "What is the EIGRP metric for a GigabitEthernet interface using classic metrics?",
+      "back": "2816. Calculated as 256 × [(10^7 / 1,000,000) + (10 / 10)] = 256 × (10 + 1) = 2816.",
+      "tags": [
+        "EIGRP",
+        "metrics",
+        "calculation"
+      ]
+    },
+    {
+      "front": "What is the EIGRP metric for a 10 GigabitEthernet interface using classic metrics?",
+      "back": "512. Calculated as 256 × [(10^7 / 10,000,000) + (10 / 10)] = 256 × (1 + 1) = 512.",
+      "tags": [
+        "EIGRP",
+        "metrics",
+        "calculation"
+      ]
+    },
+    {
+      "front": "What happens when an EIGRP neighbor's hold timer expires?",
+      "back": "EIGRP declares the neighbor unreachable and notifies DUAL of a topology change. Any routes using that neighbor as a successor must be recomputed.",
+      "tags": [
+        "EIGRP",
+        "timers",
+        "failure-detection"
+      ]
+    },
+    {
+      "front": "When does EIGRP send incremental updates versus full routing table?",
+      "back": "Full routing table is exchanged when forming a new adjacency. After that, EIGRP sends only incremental updates when topology changes occur.",
+      "tags": [
+        "EIGRP",
+        "updates",
+        "efficiency"
+      ]
+    },
+    {
+      "front": "What RFC standardized EIGRP as an open protocol?",
+      "back": "RFC 7868 (Cisco's Enhanced Interior Gateway Routing Protocol), ratified in May 2016. EIGRP was originally Cisco proprietary.",
+      "tags": [
+        "EIGRP",
+        "standards",
+        "RFC"
+      ]
+    },
+    {
+      "front": "Compare EIGRP to traditional distance vector protocols like RIP.",
+      "back": "EIGRP overcomes RIP limitations with: unequal-cost load balancing, support for 255+ hops (vs RIP's 15), rapid convergence via DUAL and feasible successors, and metrics based on bandwidth/delay (not just hop count).",
+      "tags": [
+        "EIGRP",
+        "comparison",
+        "distance-vector"
+      ]
+    },
+    {
+      "front": "What are the key terms to define for EIGRP Chapter 7?",
+      "back": "Autonomous system, feasible distance, feasibility condition, feasible successor, hello packets, hello timer, K values, reported distance, successor, successor route, summarization, topology table, variance value, wide metric.",
+      "tags": [
+        "EIGRP",
+        "terminology",
+        "key-terms"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Flashcards — CCNP-ENT-ENCOR — Chapter 5</title>
+  <style>
+    :root {
+      font-family: system-ui, sans-serif;
+      background: #12141a;
+      color: #e8eaef;
+    }
+    body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; align-items: center;
+      padding: 1rem; box-sizing: border-box; }
+    h1 { font-size: 1rem; font-weight: 600; opacity: 0.85; margin: 0 0 0.75rem; text-align: center; }
+    .bar { width: min(720px, 100%); display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 0.5rem; gap: 0.5rem; flex-wrap: wrap; }
+    button {
+      background: #2a3142; color: #e8eaef; border: 1px solid #3d4659; border-radius: 8px;
+      padding: 0.45rem 0.9rem; cursor: pointer; font-size: 0.9rem;
+    }
+    button:hover { background: #343d52; }
+    .card-wrap {
+      width: min(720px, 100%); flex: 1 1 auto; display: flex; align-items: center; justify-content: center;
+      perspective: 1200px; min-height: min(300px, 36vh);
+    }
+    .card-wrap.has-figure {
+      min-height: clamp(380px, 82vh, 900px);
+      align-items: stretch;
+    }
+    .card {
+      width: 100%; min-height: min(240px, 32vh); position: relative; cursor: pointer;
+      transform-style: preserve-3d; transition: transform 0.35s ease;
+      align-self: center;
+    }
+    .card-wrap.has-figure .card {
+      min-height: clamp(340px, 74vh, 820px);
+      align-self: stretch;
+      max-width: 720px;
+    }
+    .card.flipped { transform: rotateY(180deg); }
+    .face {
+      position: absolute; inset: 0; backface-visibility: hidden; border-radius: 12px;
+      padding: 1.25rem; box-sizing: border-box; display: flex; align-items: center; justify-content: center;
+      text-align: center; line-height: 1.45; border: 1px solid #3d4659;
+    }
+    .front { background: #1c2230; }
+    .back {
+      background: #232a3d; transform: rotateY(180deg);
+      align-items: stretch;
+      justify-content: flex-start;
+    }
+    .back-content {
+      width: 100%;
+      height: 100%;
+      max-height: min(52vh, 520px);
+      overflow-y: auto;
+      text-align: left;
+      line-height: 1.5;
+      padding-right: 0.25rem;
+      box-sizing: border-box;
+    }
+    .back-content.has-figure {
+      max-height: min(72vh, 800px);
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+    .back-figure {
+      flex-shrink: 0;
+    }
+    .back-figure img {
+      display: block;
+      max-width: 100%;
+      height: auto;
+      max-height: min(38vh, 420px);
+      object-fit: contain;
+      border-radius: 8px;
+      border: 1px solid #3d4659;
+    }
+    .back-content.has-figure .back-text {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+    }
+    .back-content p {
+      margin: 0 0 0.7rem 0;
+    }
+    .back-content p:last-child {
+      margin-bottom: 0;
+    }
+    .back-content ol,
+    .back-content ul {
+      margin: 0 0 0.75rem 1.2rem;
+      padding-left: 1rem;
+    }
+    .back-content li {
+      margin: 0.2rem 0;
+    }
+    .back-content pre {
+      margin: 0 0 0.8rem 0;
+      padding: 0.6rem 0.75rem;
+      border-radius: 8px;
+      border: 1px solid #46516b;
+      background: #181f2f;
+      overflow-x: auto;
+      white-space: pre;
+    }
+    .back-content code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.9em;
+      background: #1b2436;
+      border-radius: 4px;
+      padding: 0.1rem 0.3rem;
+    }
+    .back-content pre code {
+      background: transparent;
+      border-radius: 0;
+      padding: 0;
+    }
+    .hint { font-size: 0.75rem; opacity: 0.55; margin-top: 1rem; text-align: center; }
+    .progress { font-size: 0.85rem; opacity: 0.7; }
+    .top-nav {
+      width: min(720px, 100%);
+      margin-bottom: 0.35rem;
+    }
+    .top-nav a {
+      color: #9aa3b5;
+      font-size: 0.85rem;
+      text-decoration: none;
+    }
+    .top-nav a:hover { color: #c5cad6; }
+  </style>
+</head>
+<body>
+  <div class="top-nav"><a href="../../index.html#cisco">← Chapter list</a></div>
+  <h1 id="title"></h1>
+  <div class="bar">
+    <span class="progress" id="progress"></span>
+    <div>
+      <button type="button" id="prev">Prev</button>
+      <button type="button" id="flip">Flip (Space)</button>
+      <button type="button" id="next">Next</button>
+    </div>
+  </div>
+  <div class="card-wrap" id="cardWrap">
+    <div class="card" id="card" tabindex="0">
+      <div class="face front" id="faceFront"></div>
+      <div class="face back" id="faceBack"></div>
+    </div>
+  </div>
+  <p class="hint">Click the card or press Space to flip. ← → for prev/next.</p>
+  <script type="application/json" id="deck-data">{"version": 1, "meta": {"deck_title": "CCNP-ENT-ENCOR \u2014 Chapter 5", "pdf_path": "/home/ashley/vibes/pdf2flashcard/CCNP-ENT-ENCOR.pdf", "chapter": 5, "pages": [137, 166], "chapter_detection": "toc", "model": "claude-sonnet-4-5-20250929", "created_at": "2026-04-15T10:18:15.664729+00:00", "key_topic_pattern": "(?i)key\\s+topic", "key_topic_excerpt_count": 5, "card_count": 49}, "cards": [{"front": "What are the four VTP (VLAN Trunking Protocol) roles?", "back": "Server (creates/modifies/deletes VLANs), Client (receives VTP advertisements and updates VLANs), Transparent (forwards VTP advertisements but doesn't modify local VLAN database), and Off (doesn't participate in or forward VTP advertisements).", "tags": ["VTP", "VLAN"]}, {"front": "What are the three types of VTP advertisements?", "back": "Summary (sent every 300 seconds or when VLAN changes, includes VTP version, domain, revision number), Subset (sent after VLAN configuration change, contains detailed VLAN information), and Client requests (request for subset advertisement when lower revision number is detected).", "tags": ["VTP", "VLAN"]}, {"front": "How do you reset the VTP revision number to 0?", "back": "Change the VTP domain name with the command 'vtp domain domain-name'. Changing the VTP domain resets the local switch's revision to 0.", "tags": ["VTP", "troubleshooting"]}, {"front": "What is a common disastrous VTP problem when moving a switch from one location to another?", "back": "If the moved switch has a higher VTP revision number, it can send an update to the VTP server and delete VLANs throughout the domain. Always reset the VTP revision number to 0 before connecting a switch to a VTP domain.", "tags": ["VTP", "troubleshooting"]}, {"front": "What are the three DTP (Dynamic Trunking Protocol) modes?", "back": "Trunk (statically sets trunk, advertises DTP), Dynamic desirable (acts as access but advertises DTP to establish trunk), and Dynamic auto (acts as access, listens for DTP but doesn't initiate).", "tags": ["DTP", "trunking"]}, {"front": "Will two switches configured with 'switchport mode dynamic auto' establish a trunk link?", "back": "No. Both dynamic auto ports listen for DTP but neither initiates, so a trunk link will not form.", "tags": ["DTP", "trunking"]}, {"front": "What command prevents DTP from negotiating trunk status?", "back": "switchport nonegotiate (used on a statically configured trunk port to prevent DTP negotiation)", "tags": ["DTP", "trunking"]}, {"front": "What are the two PAgP port modes?", "back": "Auto (does not initiate, does not transmit PAgP packets, only responds) and Desirable (actively tries to establish EtherChannel, transmits PAgP packets).", "tags": ["PAgP", "EtherChannel"]}, {"front": "What are the two LACP port modes?", "back": "Passive (does not initiate, does not transmit LACP packets, only responds) and Active (actively tries to establish EtherChannel, transmits LACP packets).", "tags": ["LACP", "EtherChannel"]}, {"front": "Is PAgP an industry standard or Cisco proprietary protocol?", "back": "PAgP is Cisco proprietary. LACP is the industry standard (IEEE 802.3AD).", "tags": ["PAgP", "LACP", "EtherChannel"]}, {"front": "What types of ports can be bundled in an EtherChannel?", "back": "Access ports, Trunk ports, and Routed (Layer 3) ports. All member interfaces must be the same type.", "tags": ["EtherChannel"]}, {"front": "What are the main benefits of using an EtherChannel?", "back": "Increased bandwidth between devices (aggregated throughput of member links) and reduction of topology changes/convergence (member link failure doesn't trigger STP recalculation as long as one link remains).", "tags": ["EtherChannel"]}, {"front": "How do you configure a static EtherChannel?", "back": "Use the interface command 'channel-group etherchannel-id mode on' on all member interfaces.", "tags": ["EtherChannel", "configuration"]}, {"front": "How do you configure an LACP EtherChannel?", "back": "Use the interface command 'channel-group etherchannel-id mode {active | passive}' on all member interfaces. At least one side must be active.", "tags": ["LACP", "EtherChannel", "configuration"]}, {"front": "How do you configure a PAgP EtherChannel?", "back": "Use the interface command 'channel-group etherchannel-id mode {auto | desirable} [non-silent]' on all member interfaces. At least one side must be desirable.", "tags": ["PAgP", "EtherChannel", "configuration"]}, {"front": "What does the 'non-silent' keyword do in PAgP configuration?", "back": "It requires a port to receive PAgP packets before adding it to the EtherChannel. Recommended when connecting PAgP-compliant switches together for faster link establishment.", "tags": ["PAgP", "EtherChannel"]}, {"front": "How do you configure the minimum number of port-channel member interfaces?", "back": "Use the port-channel interface command 'port-channel min-links min-links'. The port-channel becomes inactive if the number of active members falls below this threshold.", "tags": ["EtherChannel", "LACP", "configuration"]}, {"front": "How do you configure the maximum number of port-channel member interfaces?", "back": "Use the port-channel interface command 'lacp max-bundle max-links'. Additional interfaces become hot-standby.", "tags": ["LACP", "EtherChannel", "configuration"]}, {"front": "What is LACP system priority and how is it configured?", "back": "LACP system priority identifies which switch is the master for a port channel (controls which member interfaces are active). Lower priority is preferred. Configured with 'lacp system-priority priority'.", "tags": ["LACP", "EtherChannel"]}, {"front": "What is LACP interface priority and how is it configured?", "back": "LACP interface priority enables the master switch to choose which member interfaces are active when there are more members than the maximum. Lower priority is preferred. Configured with 'lacp port-priority priority'.", "tags": ["LACP", "EtherChannel"]}, {"front": "What is LACP fast and how is it configured?", "back": "LACP fast sends LACP packets every 1 second (vs. 30 seconds for slow). Allows link failure detection in 3 seconds vs. 90 seconds. Configured with interface command 'lacp rate fast'.", "tags": ["LACP", "EtherChannel"]}, {"front": "What configuration settings must match on all EtherChannel member interfaces?", "back": "Port type (Layer 2 or 3), port mode (access or trunk), native VLAN, allowed VLANs, speed, duplex, MTU (Layer 3), load interval, and storm control.", "tags": ["EtherChannel", "troubleshooting"]}, {"front": "What command displays a summary of all EtherChannels and their status?", "back": "show etherchannel summary (displays port-channel status, protocol, and member interfaces with their states)", "tags": ["EtherChannel", "verification"]}, {"front": "What does 'SU' mean in the show etherchannel summary output?", "back": "S = Layer 2 switching, U = in use (working properly). This is the desired status for a Layer 2 EtherChannel.", "tags": ["EtherChannel", "verification"]}, {"front": "What does 'P' mean for a member interface in show etherchannel summary?", "back": "P = Bundled in port-channel. The interface is actively participating and forwarding traffic.", "tags": ["EtherChannel", "verification"]}, {"front": "What does 'H' mean for a member interface in show etherchannel summary?", "back": "H = Hot-standby (LACP only). The port-channel has reached its maximum number of active interfaces, so this interface is in standby and not forwarding traffic.", "tags": ["LACP", "EtherChannel", "verification"]}, {"front": "What does 's' mean for a member interface in show etherchannel summary?", "back": "s = suspended. The member interface is in a suspended state, typically due to configuration mismatch or protocol issues.", "tags": ["EtherChannel", "troubleshooting"]}, {"front": "What does 'M' mean in the show etherchannel summary output?", "back": "M = not in use, minimum links not met. The EtherChannel has established at least one LACP adjacency but doesn't meet the configured minimum number of active interfaces.", "tags": ["EtherChannel", "troubleshooting"]}, {"front": "What command displays LACP neighbor information?", "back": "show lacp neighbor [detail] (displays neighbor's system ID, system priority, port priority, and LACP packet interval)", "tags": ["LACP", "verification"]}, {"front": "What command displays PAgP neighbor information?", "back": "show pagp neighbor (displays neighbor's system ID, remote port number, and PAgP packet interval)", "tags": ["PAgP", "verification"]}, {"front": "How do you verify LACP packet transmission and receipt?", "back": "Use 'show lacp counters' to view sent/received LACP packets and errors for each member interface. Counters should increment over time.", "tags": ["LACP", "troubleshooting"]}, {"front": "How do you verify PAgP packet transmission and receipt?", "back": "Use 'show pagp counters' to view sent/received PAgP packets and errors for each member interface.", "tags": ["PAgP", "troubleshooting"]}, {"front": "What is the load-balancing hash in EtherChannel?", "back": "A hash algorithm that determines which member link a packet uses based on packet header fields (src/dst IP, MAC, TCP/UDP ports). Configured globally with 'port-channel load-balance hash'.", "tags": ["EtherChannel", "load-balancing"]}, {"front": "Why should EtherChannel member links be in powers of two?", "back": "Because the hash is a binary function, powers of two (2, 4, 8) provide more consistent load balancing. A three-port EtherChannel won't load balance as effectively as a two- or four-port bundle.", "tags": ["EtherChannel", "load-balancing"]}, {"front": "What command displays the EtherChannel load-balancing algorithm?", "back": "show etherchannel load-balance (displays how the switch load balances traffic based on non-IP, IPv4, or IPv6)", "tags": ["EtherChannel", "verification"]}, {"front": "What command displays the load utilization of each EtherChannel member link?", "back": "show etherchannel port (displays relative link utilization in hex under the Load column)", "tags": ["EtherChannel", "verification"]}, {"front": "What are the VTP configuration steps?", "back": "1) Define VTP version (vtp version {1|2|3}), 2) Define VTP domain (vtp domain domain-name), 3) Define VTP mode (vtp mode {server|client|transparent|none}), 4) Optional: Set VTP password (vtp password password), 5) For VTP v3 server: vtp primary", "tags": ["VTP", "configuration"]}, {"front": "What multicast MAC address does PAgP use?", "back": "0100:0CCC:CCCC with protocol code 0x0104", "tags": ["PAgP", "EtherChannel"]}, {"front": "What multicast MAC address does LACP use?", "back": "0180:C200:0002", "tags": ["LACP", "EtherChannel"]}, {"front": "What happens when a VLAN is removed from a VTP domain?", "back": "The VLAN is removed throughout the domain. Access ports assigned to that VLAN are moved to VLAN 1, requiring manual reassignment of VLANs to affected ports.", "tags": ["VTP", "troubleshooting"]}, {"front": "What is the default VTP version?", "back": "Version 1. VTP Version 3 allows the full range of VLANs 1-4094, while Versions 1 and 2 are limited to VLANs 1-1005.", "tags": ["VTP"]}, {"front": "Can there be multiple VTP servers in a domain?", "back": "Yes, VTP supports multiple VTP servers in a domain. For VTP Version 3, the primary VTP server must be set with 'vtp primary'.", "tags": ["VTP"]}, {"front": "What command displays VTP status?", "back": "show vtp status (displays VTP version, domain name, mode, number of VLANs, and configuration revision)", "tags": ["VTP", "verification"]}, {"front": "What command displays trunk port status and DTP mode?", "back": "show interface [interface-id] trunk (displays mode, encapsulation, status, native VLAN, and allowed VLANs)", "tags": ["DTP", "trunking", "verification"]}, {"front": "What is the key troubleshooting step for EtherChannel establishment?", "back": "Verify that LACP or PAgP packets are being transmitted and received on both devices using 'show lacp counters' or 'show pagp counters'. Check that sent and received columns increment over time.", "tags": ["EtherChannel", "troubleshooting"]}, {"front": "Where should EtherChannel configuration be placed?", "back": "Member interfaces should be set to the appropriate Layer 2 or Layer 3 mode and associated with the port channel. All other configuration (trunk settings, allowed VLANs, etc.) should be placed on the port-channel interface.", "tags": ["EtherChannel", "configuration"]}, {"front": "What is the advantage of using dynamic link aggregation protocols over static EtherChannel?", "back": "Dynamic protocols (LACP/PAgP) provide health integrity checks and can detect link degradation or failures across intermediary devices. Static 'on' mode has no health-check mechanism and may not detect failures in the path.", "tags": ["EtherChannel", "LACP", "PAgP"]}, {"front": "What command displays the local LACP system identifier?", "back": "show lacp system-id (displays system priority and MAC address)", "tags": ["LACP", "verification"]}, {"front": "What is the purpose of the LACP system identifier?", "back": "To verify that member interfaces are connected to the same device and not split between devices. It consists of system priority and MAC address.", "tags": ["LACP", "EtherChannel"]}]}</script>
+  <script>
+(function () {
+  const el = document.getElementById("deck-data");
+  const deck = JSON.parse(el.textContent);
+  const cards = deck.cards || [];
+  const meta = deck.meta || {};
+  document.getElementById("title").textContent = meta.deck_title || "Flashcards";
+  let i = 0;
+  let flipped = false;
+  const cardWrap = document.getElementById("cardWrap");
+  const card = document.getElementById("card");
+  const faceFront = document.getElementById("faceFront");
+  const faceBack = document.getElementById("faceBack");
+  const progress = document.getElementById("progress");
+
+  function escapeHtml(value) {
+    return String(value)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function renderInline(value) {
+    return escapeHtml(value).replace(/`([^`]+)`/g, "<code>$1</code>");
+  }
+
+  function isCommandLine(line) {
+    const trimmed = line.trim();
+    if (!trimmed) return false;
+    if (/^[#$>]/.test(trimmed)) return true;
+    const keywords = [
+      "show ", "configure", "conf t", "ip ", "ipv6 ", "interface ", "router ",
+      "switchport ", "no ", "vrf ", "vlan ", "spanning-tree ", "line vty ",
+      "hostname ", "enable", "copy ", "write ", "ping ", "traceroute "
+    ];
+    const lower = trimmed.toLowerCase();
+    return keywords.some((k) => lower.startsWith(k));
+  }
+
+  function normalizeInlineListMarkersInText(text) {
+    const raw = String(text || "").replace(/\r\n/g, "\n");
+    const lines = raw.split("\n");
+    const out = [];
+    let inFence = false;
+    for (const line of lines) {
+      if (/^\s*```/.test(line)) {
+        inFence = !inFence;
+        out.push(line);
+        continue;
+      }
+      if (inFence) {
+        out.push(line);
+        continue;
+      }
+      const t = line.trim();
+      if (/^\d+\.\s+/.test(t)) {
+        const parts = line.replace(/\s+(?=\d+\.\s+)/g, "\n").split("\n");
+        for (let j = 0; j < parts.length; j++) out.push(parts[j]);
+      } else if (/^[-*]\s+/.test(t)) {
+        const parts = line.replace(/\s+(?=[-*]\s+)/g, "\n").split("\n");
+        for (let j = 0; j < parts.length; j++) out.push(parts[j]);
+      } else {
+        out.push(line);
+      }
+    }
+    return out.join("\n");
+  }
+
+  function renderTextAsHtml(text) {
+    const source = normalizeInlineListMarkersInText(String(text || "")).trim();
+    if (!source) return "<p></p>";
+
+    const lines = source.split("\n");
+    const blocks = [];
+    let i = 0;
+
+    function skipBlank() {
+      while (i < lines.length && !lines[i].trim()) i += 1;
+    }
+
+    while (i < lines.length) {
+      skipBlank();
+      if (i >= lines.length) break;
+
+      if (/^\s*```/.test(lines[i])) {
+        i += 1;
+        const code = [];
+        while (i < lines.length && !/^\s*```/.test(lines[i])) {
+          code.push(lines[i]);
+          i += 1;
+        }
+        if (i < lines.length) i += 1;
+        blocks.push("<pre><code>" + escapeHtml(code.join("\n")) + "</code></pre>");
+        continue;
+      }
+
+      if (/^\s*\d+\.\s+/.test(lines[i])) {
+        const items = [];
+        while (i < lines.length && /^\s*\d+\.\s+/.test(lines[i])) {
+          items.push(lines[i].replace(/^\s*\d+\.\s+/, ""));
+          i += 1;
+        }
+        blocks.push("<ol>" + items.map((x) => "<li>" + renderInline(x.trim()) + "</li>").join("") + "</ol>");
+        continue;
+      }
+
+      if (/^\s*[-*]\s+/.test(lines[i])) {
+        const items = [];
+        while (i < lines.length && /^\s*[-*]\s+/.test(lines[i])) {
+          items.push(lines[i].replace(/^\s*[-*]\s+/, ""));
+          i += 1;
+        }
+        blocks.push("<ul>" + items.map((x) => "<li>" + renderInline(x.trim()) + "</li>").join("") + "</ul>");
+        continue;
+      }
+
+      const paragraphLines = [];
+      while (i < lines.length && lines[i].trim() && !/^\s*```/.test(lines[i]) && !/^\s*\d+\.\s+/.test(lines[i]) && !/^\s*[-*]\s+/.test(lines[i])) {
+        paragraphLines.push(lines[i]);
+        i += 1;
+      }
+      const meaningful = paragraphLines.map((x) => x.trim()).filter(Boolean);
+      if (!meaningful.length) {
+        continue;
+      }
+      if (meaningful.length >= 2 && meaningful.every(isCommandLine)) {
+        blocks.push("<pre><code>" + escapeHtml(meaningful.join("\n")) + "</code></pre>");
+      } else {
+        blocks.push("<p>" + renderInline(meaningful.join(" ")) + "</p>");
+      }
+    }
+
+    return blocks.join("");
+  }
+
+  function renderBackContent(text, image) {
+    const body = renderTextAsHtml(text);
+    if (image && isSafeDeckImage(image)) {
+      const fig =
+        '<div class="back-figure"><img src="' +
+        escapeHtml(image) +
+        '" alt="" loading="lazy"></div>';
+      return (
+        "<div class='back-content has-figure'>" +
+        fig +
+        "<div class='back-text'>" +
+        body +
+        "</div></div>"
+      );
+    }
+    return "<div class='back-content'>" + body + "</div>";
+  }
+
+  function isSafeDeckImage(src) {
+    return typeof src === "string" && /^figures\/fig_\d{3}_p\d+\.png$/.test(src);
+  }
+
+  function render() {
+    if (!cards.length) {
+      faceFront.textContent = "No cards.";
+      faceBack.textContent = "";
+      progress.textContent = "";
+      cardWrap.classList.remove("has-figure");
+      return;
+    }
+    const c = cards[i];
+    const hasFig = !!(c.image && isSafeDeckImage(c.image));
+    if (hasFig) {
+      cardWrap.classList.add("has-figure");
+    } else {
+      cardWrap.classList.remove("has-figure");
+    }
+    faceFront.textContent = c.front;
+    faceBack.innerHTML = renderBackContent(c.back, c.image);
+    progress.textContent = (i + 1) + " / " + cards.length;
+    flipped = false;
+    card.classList.remove("flipped");
+  }
+
+  function flip() {
+    if (!cards.length) return;
+    flipped = !flipped;
+    card.classList.toggle("flipped", flipped);
+    if (flipped) {
+      const bc = faceBack.querySelector(".back-content");
+      if (bc) bc.scrollTop = 0;
+    }
+  }
+
+  function prev() {
+    if (i > 0) { i--; render(); }
+  }
+  function next() {
+    if (i < cards.length - 1) { i++; render(); }
+  }
+
+  document.getElementById("flip").addEventListener("click", flip);
+  document.getElementById("prev").addEventListener("click", prev);
+  document.getElementById("next").addEventListener("click", next);
+  card.addEventListener("click", flip);
+  document.addEventListener("keydown", function (e) {
+    if (e.code === "Space") { e.preventDefault(); flip(); }
+    else if (e.code === "ArrowLeft") prev();
+    else if (e.code === "ArrowRight") next();
+  });
+  render();
+  card.focus();
+})();
+  </script>
+</body>
+</html>
