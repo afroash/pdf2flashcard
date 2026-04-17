@@ -11,8 +11,6 @@ wheels/
 
 # Large local study PDFs (keep out of git)
 CCNP-ENT-ENCOR.pdf
-pdf2flashcard_output/
 .env
 junos-beginners-guide.pdf
-pdf2flashcard_jncia_output/
 JNCIA_studyguide.pdf
