@@ -1,0 +1,470 @@
+Front	Back	Tags
+What is the default CLI idle-timeout value in Junos, and how can you change it temporarily vs. permanently?	"Default: 10,080 minutes (7 days).
+
+Temporary (current session only):
+  set cli idle-timeout <minutes>
+
+Permanent (all users):
+  [edit system login]
+  set idle-timeout <1..60>
+
+Permanent (per class):
+  [edit system login class <class-name>]
+  set idle-timeout <minutes>"	CLI management timeout
+How do you display your current CLI permissions and login class in Junos?	"show cli authorization
+
+Shows:
+- Current user and login class
+- Permissions (view, configure, control, shell, etc.)
+- Individual command authorization (allow/deny regexes)"	CLI permissions authorization
+How do you find out which directory your CLI is currently using (where files are saved by default)?	"show cli directory
+
+Example output:
+Current directory: /var/home/full
+
+Useful when using RADIUS authentication or shared local accounts to confirm where 'save <filename>' will write."	CLI filesystem
+How do you view your recent CLI command history, and how can you limit the number of commands shown?	"show cli history
+
+To limit:
+show cli history <number>
+
+Example:
+show cli history 10
+
+Shows timestamp and command for each entry."	CLI history
+How do you enable CLI timestamp display for all command outputs, and why is it useful?	"set cli timestamp
+
+Displays a timestamp at the top of every command output.
+
+Useful for:
+- Correlating events during troubleshooting
+- Verification and testing
+- JTAC case data collection"	CLI timestamp troubleshooting
+What commands check the Junos software version and hostname?	"show version
+(Shows full version, model, hostname, and all software components)
+
+show system information
+(Shows concise version, model, hostname, and boot time)"	version system
+How do you check installed licenses and install a new license in Junos?	"Check:
+show system license
+
+Install from terminal:
+request system license add terminal
+(Paste license, then ^D)
+
+Install from file:
+request system license add <filename>"	license system
+What command shows the hardware inventory (chassis, line cards, transceivers) on a Junos device?	"show chassis hardware
+
+Displays:
+- Chassis serial number
+- Routing engines
+- FPCs/line cards
+- PICs/MICs
+- Transceivers (type, part number, serial number)
+- Power supplies, fan trays"	hardware chassis
+How do you map FPC/PIC/MIC numbers to actual interface names on modular MX platforms?	"Interface naming uses FPC, PIC, and port numbers:
+ge-<FPC>/<PIC>/<port>
+
+MIC number is NOT included in interface names.
+
+Example: MIC 0, PIC 0, port 3 → ge-1/0/3
+
+Use 'show interfaces terse' to see all interface names.
+Refer to Juniper docs for specific MIC-to-PIC mappings."	interfaces hardware MX
+What command shows the model number (FRU) of each hardware component?	"show chassis hardware models
+
+Displays the FRU model number for each component (e.g., PWR-MX960-4100-DC-S, MIC-3D-20GE-SFP)."	hardware chassis
+How do you check the status and uptime of line cards (FPCs) in Junos?	"show chassis fpc
+
+Shows for each slot:
+- State (Online, Empty, Offline)
+- Temperature
+- CPU utilization (total, interrupt, 1/5/15 min)
+- Memory utilization (DRAM, heap, buffer)
+
+For detail:
+show chassis fpc detail
+(Includes start time, uptime, max power)"	FPC chassis hardware
+How do you check the status of PICs and transceivers on a specific FPC?	"show chassis pic fpc-slot <slot> pic-slot <slot>
+
+Shows:
+- PIC type and state
+- Uptime
+- Per-port transceiver details (vendor, part number, wavelength, firmware)"	PIC transceiver hardware
+How do you check the status of routing engines (master/backup, temperature, CPU, memory, uptime)?	"show chassis routing-engine
+
+Shows for each RE:
+- Current state (Master/Backup)
+- Temperature
+- CPU utilization (5s, 1min, 5min, 15min)
+- Memory utilization
+- Model, serial ID
+- Start time, uptime
+- Last reboot reason"	routing-engine chassis
+How do you check the status of switch control boards (SCBs) on an MX960?	"show chassis hardware | match SCB
+(Shows presence, serial, type)
+
+show chassis fabric summary
+(Shows state and uptime of each fabric plane)
+
+Each SCB provides two fabric planes. Planes can be Online or Spare depending on redundancy model."	SCB chassis MX
+What command provides an overall view of chassis environmental status (power, temperature, fans)?	"show chassis environment
+
+Shows:
+- PEM (power supply) status
+- Temperature readings (RE, line cards, etc.)
+- Fan status and speed"	environment chassis
+How do you check power supply capacity, usage, and status?	"show chassis power
+
+Shows for each PEM:
+- State (Online, Present, Out of range)
+- DC input status
+- Capacity and actual usage
+- Zone allocation and remaining power"	power chassis
+How do you check fan tray status and RPM?	"show chassis fan
+
+Shows for each fan:
+- Status (OK)
+- RPM
+- Speed description (e.g., 'Spinning at normal speed')"	fan chassis
+How do you check for active chassis and system alarms?	"show chassis alarms
+(Chassis-level alarms: power, fan, temperature, etc.)
+
+show system alarms
+(Both chassis and system-level alarms: licenses, rescue config, interface link-down if configured)
+
+Alarms display:
+- Time raised
+- Class (Major/Minor)
+- Description"	alarms chassis system
+How do you configure Junos to generate an alarm when an interface goes down?	"[edit chassis alarm]
+set ethernet link-down yellow
+
+Alarms will appear in 'show chassis alarms' and 'show system alarms'.
+
+Other options: sonet, ds1, t3, otn-odu, otn-otu, serial, services, integrated-services, management-ethernet."	alarms interfaces chassis
+How do you check for system core dump files?	"show system core-dumps
+
+Lists core files in /var/crash and other directories.
+
+If core dumps are present, open a JTAC case and note any symptoms or actions taken at the time of the crash."	core-dump troubleshooting
+How do you display running software processes and their resource usage?	"show system processes
+
+show system processes extensive
+
+Shows PID, user, CPU, memory, state, and command for each process.
+
+Common processes: rpd, chassisd, snmpd, eventd, l2ald, mgd."	processes system
+How do you restart a specific Junos process (e.g., interface-control / dcd)?	"restart <process-name>
+
+Example:
+restart interface-control
+
+Junos modularity allows restarting individual processes without affecting others. Use with caution."	processes restart
+How do you check system uptime, current time, time source, and last configuration change?	"show system uptime
+
+Shows:
+- Current time
+- Time source (NTP, local)
+- System booted time and uptime
+- Protocols started time
+- Last configured time and user"	uptime system time
+How do you check NTP synchronization status in Junos?	"show ntp status
+(Shows sync status, stratum, reference ID, offset, jitter)
+
+show ntp associations
+(Shows list of NTP servers, their status, delay, offset, jitter)
+
+'*' indicates the currently selected server."	NTP time system
+How do you see who is currently logged into the device and their idle time?	"show system users
+
+Shows:
+- Username
+- TTY (terminal)
+- Source IP
+- Login time
+- Idle time
+- Command (e.g., -cli)"	users system
+How do you forcibly log out another user from the device?	"request system logout user <username> terminal <tty>
+
+Example:
+request system logout user user_1 terminal pts/0"	users system
+How do you view the commit history (who made changes and when)?	"show system commit
+
+Shows:
+- Commit number (0 = most recent)
+- Timestamp
+- User
+- Method (cli, netconf, etc.)
+
+To see what changed:
+show | compare rollback <N>"	commit configuration history
+What is the quickest way to see interface status and IP addresses?	"show interfaces terse
+
+Shows:
+- Interface name
+- Admin status (up/down)
+- Link status (up/down)
+- Protocol families and addresses
+
+Use wildcards:
+show interfaces terse ge*
+show interfaces terse | match <pattern>"	interfaces status
+"What does it mean when a physical interface shows 'down down' vs. a logical interface showing 'up down'?
+[figures/fig_006_p172.png]"	"Physical 'down down':
+- Interface is administratively disabled (set disable) or no link.
+
+Logical 'up down':
+- Physical interface is up, but logical interface is disabled (set unit <N> disable).
+- Logical properties (IP, protocols) are inactive, but physical layer is operational."	interfaces status
+"How do you administratively disable an interface in Junos?
+[figures/fig_007_p172.png]"	"Configuration mode:
+[edit interfaces <interface>]
+set disable
+
+or
+
+[edit interfaces <interface> unit <N>]
+set disable
+
+Operational mode (shell):
+ifconfig <interface> down"	interfaces disable
+How do you display detailed interface information (MAC, MTU, SNMP index, errors, statistics)?	"show interfaces <interface>
+
+show interfaces <interface> extensive
+
+Shows:
+- Physical: MAC, MTU, speed, duplex, link state, flap time, input/output rate
+- Logical: addresses, protocol families, packet counts
+- Extensive: detailed error counters, MAC statistics, filter stats, CoS info"	interfaces statistics
+How do you filter 'show interfaces' output to find specific information (e.g., MAC address, MTU)?	"Use pipe modifiers:
+
+show interfaces <interface> | match ""hardware|mtu|index""
+
+show interfaces terse | match ""up.*up""
+
+show interfaces terse | match ""up.*up"" | except ""\."""	interfaces filtering
+How do you clear interface statistics counters?	"clear interface statistics <interface>
+
+If no interface specified, clears ALL interface counters.
+
+Useful to determine if errors/drops are current or historical."	interfaces statistics
+How do you monitor interface traffic statistics in real-time for a single interface?	"monitor interface <interface>
+
+Displays updating screen with:
+- Input/output bytes and packets (current rate and delta)
+- Error statistics
+
+Controls: n (next), f (freeze), t (thaw), c (clear), i (change interface), q (quit)"	interfaces monitoring
+How do you monitor traffic statistics for all interfaces simultaneously?	"monitor interface traffic
+
+Displays updating list of all interfaces with:
+- Link status
+- Input/output packets (pps)
+
+Controls: b (bytes), p (packets), c (clear), d (delta), r (rate), ^U/^D (scroll), q (quit)"	interfaces monitoring
+What is the difference between 'show interfaces' and 'monitor traffic'?	"show interfaces [extensive]:
+- Snapshot of interface status, attributes, and counters
+
+monitor interface traffic:
+- Real-time traffic stats for all interfaces
+
+monitor interface <interface>:
+- Real-time traffic stats for specified interface
+
+monitor traffic interface <interface>:
+- Packet capture (tcpdump) on specified interface"	interfaces monitoring packet-capture
+"What traffic does 'monitor traffic' capture by default, and what is the difference between transit and exception traffic?
+[figures/fig_001_p183.png]"	"By default, captures exception traffic on the management interface (fxp0, me0, em0).
+
+Exception traffic: to/from the routing engine (OSPF, BGP, ICMP, SSH, NTP, etc.)
+
+Transit traffic: forwarded through the device (not captured by 'monitor traffic').
+
+To capture transit traffic, use port mirroring or sampling (not covered here)."	packet-capture traffic
+How do you capture packets on a specific interface and filter by protocol or port?	"monitor traffic interface <interface> matching <expression>
+
+Examples:
+monitor traffic interface ge-0/0/2 matching proto ospf
+monitor traffic matching udp&&port ntp
+monitor traffic matching tcp&&port 22
+monitor traffic matching host 10.1.1.2
+monitor traffic matching ""(src || dst 192.168.1.1)&&tcp&&port 22""
+
+Quotes required for multi-word expressions."	packet-capture filtering
+What options control the level of detail in 'monitor traffic' output?	"detail: More protocol decode information
+extensive: Full protocol decode
+
+no-resolve: Show IP addresses instead of hostnames
+layer2-headers: Show source/destination MAC addresses
+
+Example:
+monitor traffic interface ge-0/0/2 matching proto ospf extensive no-resolve layer2-headers"	packet-capture detail
+How do you save a packet capture to a .pcap file for offline analysis (e.g., Wireshark)?	"monitor traffic matching <expression> write-file <filename> count <N>
+
+Example:
+monitor traffic matching udp&&port ntp no-resolve write-file ntp.pcap count 150
+
+File saved to current CLI directory (check with 'show cli directory').
+
+Limit packet count to avoid filling flash."	packet-capture pcap
+How do you test reachability with ping, and what are key options (count, interval, size, source)?	"ping <host>
+(Continues until ^C)
+
+ping <host> rapid
+(Sends 5 packets quickly)
+
+Options:
+count <N>: Number of pings
+interval <sec>: Delay between pings
+size <bytes>: Packet size
+source <address>: Source IP
+do-not-fragment: Set DF bit (MTU test)
+routing-instance <name>: Use specific routing table"	ping troubleshooting
+How do you test MTU with ping using the do-not-fragment option?	"ping <host> size <bytes> do-not-fragment
+
+Example:
+ping 10.10.1.2 size 5000 do-not-fragment
+
+If MTU is exceeded, you'll see:
+ping: sendto: Message too long"	ping MTU
+"How do you ping from a specific source address or routing instance?
+[figures/fig_003_p197.png]"	"Source address:
+ping <host> source <address>
+
+Routing instance:
+ping <host> routing-instance <name>
+
+Useful for:
+- Testing loopback reachability
+- Testing VRF connectivity"	ping routing-instance
+"How do you use ping to test CoS classification (DSCP/ToS marking)?
+[figures/fig_002_p198.png]"	"ping <host> tos <value> detail
+
+Example:
+ping 10.10.1.2 tos 184 detail
+
+The 'detail' option shows the outbound interface.
+Use 'monitor interface' or packet capture to verify CoS queue assignment."	ping CoS
+How do you trace the path to a destination and interpret the output?	"traceroute <host>
+
+Shows each hop with:
+- Hop number
+- IP address (or hostname)
+- Three round-trip times
+
+'* * *' means no response (timeout, firewall, or device down)."	traceroute troubleshooting
+How do you monitor traceroute in real-time with loss and latency statistics?	"traceroute monitor <host>
+
+Displays live traceroute with:
+- Loss percentage
+- Packets sent/received
+- Last/Avg/Best/Worst/StDev latency
+
+Based on 'mtr' (My traceroute) utility."	traceroute monitoring
+How do you test TCP connectivity to a specific port using telnet?	"telnet <host> port <port>
+
+Example:
+telnet 192.168.254.1 port 80
+
+Successful:
+'Connected to <host>'
+
+Failed:
+'Connection refused' or timeout
+
+Useful for testing web servers, SSH, etc., without direct access."	telnet troubleshooting
+What is RPM (Real-time Performance Monitoring) and how do you view probe results?	"RPM: Proactive monitoring of reachability, latency, jitter, and loss.
+
+View results:
+show services rpm probe-results
+
+View history:
+show services rpm history-results brief owner <name>
+
+Example probe config:
+[edit services rpm]
+probe <name> {
+  test <test-name> {
+    target address <IP>;
+    probe-count <N>;
+    probe-interval <sec>;
+  }
+}"	RPM monitoring
+What is the Junos software release numbering format and what do the components mean?	"Format: <Year>.<Quarter>R<Release>.<Build>.<Spin>
+
+Example: 20.1R1.11
+- 20.1: Released Q1 2020
+- R1: First revenue release
+- 11: Build number
+
+R2+ are maintenance releases.
+Higher build numbers = more tested.
+
+Check JTAC recommended versions: kb21476"	software version
+How do you check available storage space before a software upgrade?	"show system storage
+
+Check free space for /var/tmp (e.g., /dev/da0s3d).
+
+To free space:
+request system storage cleanup
+(Prompts to delete old logs, core files, etc.)
+
+request system storage cleanup dry-run
+(Shows what would be deleted without deleting)
+
+request system storage cleanup no-confirm
+(Deletes without prompting)"	software storage
+How do you install a Junos software image and reboot the device?	"1. Copy image to /var/tmp (SCP, FTP, USB, HTTPS)
+
+2. Install:
+request system software add /var/tmp/<image> reboot
+
+Without 'reboot', software activates on next reboot.
+
+3. Verify after reboot:
+show version"	software upgrade
+What is ISSU and what are its requirements?	"ISSU: In-Service Software Upgrade
+- Upgrades with no control plane disruption
+- Minimal traffic disruption
+
+Requirements:
+- Dual routing engines
+- GRES enabled: set chassis redundancy graceful-switchover
+- NSR enabled: set routing-options nonstop-routing
+
+Command:
+request system software in-service-upgrade <image>
+
+Verify NSR:
+show task replication"	software ISSU NSR GRES
+What are the proper shutdown and reboot commands in Junos, and why are they important?	"Shutdown:
+request system halt
+(Stops all processes, waits for keypress to reboot)
+
+request system power-off
+(Powers off completely)
+
+Reboot:
+request system reboot
+
+Scheduled reboot:
+request system reboot at <time>
+
+Cancel scheduled reboot:
+clear system reboot
+
+Important: Proper shutdown prevents file corruption and long filesystem checks on next boot."	system reboot shutdown
+How do you reset the root password if you've forgotten it?	"1. Connect via console during boot
+2. Press spacebar at 'Press [Enter] to boot immediately...'
+3. At loader> prompt: boot -s
+4. At 'Enter full pathname...' prompt: recovery
+5. At CLI prompt:
+   configure
+   set system root-authentication plain-text-password
+   (enter new password)
+   commit
+   exit
+   exit
+6. Reboot when prompted"	password recovery root

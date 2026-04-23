@@ -1,0 +1,114 @@
+Front	Back	Tags
+What are routing policies in Junos primarily used for?	Routing policies control routing information flow in and out of the routing table. They can accept, reject, or modify route attributes. Beyond routing, they also control features like load balancing, multicast, CoS, L3 VPN/MPLS, and more.	routing-policy overview
+What are the two key concepts to remember about routing policies in the context of routing protocols?	"1. Routing policies control the flow of routes to and from the routing table—always from the point of view of the routing table, and they affect ROUTES.
+2. They can be used to accept, reject, or modify attributes for routes received from or sent to neighbors, depending on how the policies are applied."	routing-policy fundamentals
+What is an import policy in Junos?	An import policy is applied to routes before they are installed in the routing table. It can reject routes that would otherwise be accepted, or modify route attributes (e.g., local preference) before installation, influencing route selection.	routing-policy import
+What is an export policy in Junos?	An export policy is applied to routes already in the routing table before they are sent to neighbors. It determines which routes are advertised, can modify route attributes, and enables route redistribution between protocols.	routing-policy export
+"How do you determine whether a policy should be applied as import or export?
+[figures/fig_014_p240.png]"	"Always from the point of view of the routing table:
+- Import = INTO the routing table (from neighbors or protocols).
+- Export = FROM the routing table (to neighbors, protocols, or the forwarding table)."	routing-policy import export
+"Why is an export policy applied between the routing table and the forwarding table to enable load balancing?
+[figures/fig_017_p239.png]"	By default, only one next hop per route is installed in the forwarding table. An export policy (e.g., with action load-balance per-packet) applied to the forwarding table installs all equal-cost next hops, enabling load balancing. It is export because routes are taken FROM the routing table and placed INTO the forwarding table.	routing-policy load-balancing export
+"What are the building blocks of a routing policy?
+[figures/fig_005_p241.png]"	"A routing policy is a sequence of terms. Each term contains:
+- Zero or more from statements (matching criteria).
+- Zero or more then statements (actions).
+Terms are evaluated top to bottom until a match with a terminating action is found or the end of the policy is reached."	routing-policy terms
+"How are terms within a policy evaluated?
+[figures/fig_004_p243.png]"	Terms are evaluated sequentially, strictly top to bottom. The order of terms matters: the first term that matches with a terminating action stops processing. If no match is found, the default policy for the protocol is applied.	routing-policy terms evaluation
+How do you reorder terms in a Junos policy?	"Use the insert command:
+insert term <term-name> before <other-term>
+insert term <term-name> after <other-term>
+Terms are added to the bottom by default; naming them with numbers does not provide automatic sequencing."	routing-policy CLI terms
+What are common match criteria (from statements) in a routing policy?	"- Prefix (route-filter, prefix-list, prefix-list-filter, route-filter-list)
+- Protocol or route source (OSPF, static, BGP, aggregate)
+- Protocol-specific attributes (OSPF area, AS path, MED, community, ISIS level, route type)
+- Interface
+- Next hop"	routing-policy from match-criteria
+When a term has multiple from statements, how are they combined?	"- Multiple from statements of the same type (e.g., from protocol bgp; from protocol static) = logical OR.
+- Multiple from statements of different types (e.g., from protocol direct; from interface ge-0/0/0.0) = logical AND.
+All criteria must match for the route to match the term."	routing-policy from logic
+What are the four options for matching prefixes in Junos routing policies?	"1. Prefix-list (reusable, exact match only when referenced with from prefix-list)
+2. Prefix-list-filter (reusable, supports exact, longer, orlonger)
+3. Route-filter (inline, not reusable, supports all match types: exact, longer, orlonger, upto, prefix-length-range, through, address-mask)
+4. Route-filter-list (reusable, supports all match types; introduced in Junos 16.1 on M/MX/T Series)"	routing-policy prefix-matching
+"What does the route-filter match type ""exact"" mean?"	"The route must match the specified prefix in the first N bits AND have a subnet mask exactly equal to N.
+Example: 192.168.0.0/16 exact matches only 192.168.0.0/16."	routing-policy route-filter exact
+"What does the route-filter match type ""orlonger"" mean?"	"The route must match the specified prefix in the first N bits AND have a subnet mask of N bits or longer.
+Example: 192.168.0.0/16 orlonger matches 192.168.0.0/16, 192.168.1.0/24, 192.168.0.0/17, etc."	routing-policy route-filter orlonger
+"What does the route-filter match type ""longer"" mean?"	"The route must match the specified prefix in the first N bits AND have a subnet mask longer than N bits (the exact prefix does NOT match).
+Example: 192.168.0.0/16 longer matches 192.168.1.0/24, 192.168.0.0/17, but NOT 192.168.0.0/16."	routing-policy route-filter longer
+"What does the route-filter match type ""upto /X"" mean?"	"The route must match the specified prefix in the first N bits AND have a subnet mask between N and X (inclusive).
+Example: 192.168.0.0/16 upto /24 matches 192.168.0.0/16, 192.168.1.0/17, 192.168.100.0/24, but NOT 192.168.1.128/26."	routing-policy route-filter upto
+"What does the route-filter match type ""prefix-length-range /X-/Y"" mean?"	"The route must match the specified prefix in the first N bits AND have a subnet mask between X and Y (inclusive). The exact prefix (N) does NOT match unless it falls within the range.
+Example: 192.168.0.0/16 prefix-length-range /20-/24 matches 192.168.0.0/20, 192.168.64.0/22, 192.168.10.0/24, but NOT 192.168.0.0/16 or 192.168.1.128/26."	routing-policy route-filter prefix-length-range
+What is the two-step process for evaluating whether a route matches a route-filter?	"Step 1: Check that the first N bits of the route match the first N bits of the prefix in the filter (where N is the subnet mask of the filter). Find the longest match if multiple filters exist.
+Step 2: Compare the route's subnet mask with the filter's subnet mask according to the match type (exact, longer, orlonger, etc.)."	routing-policy route-filter evaluation
+When a term contains multiple route-filters, how does the router determine which one to use?	The router finds the longest match among all route-filters in the term (Step 1). Only the longest-matching route-filter is then evaluated for the subnet mask match type (Step 2). Other route-filters in the term are ignored for that route.	routing-policy route-filter longest-match
+What is a prefix-list in Junos, and how is it referenced in a policy?	"A prefix-list is a reusable list of IP prefixes configured under [edit policy-options prefix-list <name>]. It is referenced in a policy with:
+from prefix-list <name>
+When referenced this way, the match type is always EXACT. It can also be used in firewall filters."	routing-policy prefix-list
+What is a prefix-list-filter, and what match types does it support?	"A prefix-list-filter references a prefix-list but allows you to specify a match type:
+from prefix-list-filter <name> [exact | longer | orlonger]
+It supports exact, longer, and orlonger (not upto, prefix-length-range, or through)."	routing-policy prefix-list-filter
+What are the three types of actions (then statements) in a routing policy?	"1. Terminating actions: accept or reject (stop processing).
+2. Flow control actions: next term, next policy (skip to next term or policy).
+3. Modifying actions: change route attributes (e.g., local-preference, metric, community, AS-path)."	routing-policy then actions
+What are terminating actions, and what do they do?	"Terminating actions are accept or reject. They stop policy processing:
+- accept: the route is installed in the routing table (import) or advertised (export).
+- reject: the route becomes hidden (import) or is not advertised (export)."	routing-policy then terminating
+What are flow control actions in a routing policy?	"Flow control actions tell the router to skip the rest of the current term or policy:
+- next term: skip remaining actions in the current term and evaluate the next term.
+- next policy: skip the rest of the current policy and evaluate the next policy in the chain."	routing-policy then flow-control
+What are modifying actions in a routing policy?	Modifying actions change route attributes (e.g., local-preference, metric, MED, AS-path, community, tag). They are not terminating: if no terminating action follows, processing continues to the next term or policy.	routing-policy then modifying
+What happens if a route matches a term with no then statement, or only non-terminating actions?	Processing continues: the router evaluates the route against the next term in the policy. If no terminating action is found in any term, the default policy for the protocol is applied.	routing-policy then evaluation
+"What is a policy chain in Junos?
+[figures/fig_015_p277.png]"	A policy chain is a sequence of multiple policies applied to a protocol. Policies are evaluated left to right, term by term, until a match with a terminating action is found. If no match is found, the protocol's default policy is applied last.	routing-policy policy-chain
+How do you apply multiple policies to a protocol in Junos?	"Enter the import or export command multiple times:
+set import POLICY_1
+set import POLICY_2
+Or use square brackets:
+set import [ POLICY_1 POLICY_2 ]
+Policies are evaluated in the order listed (left to right)."	routing-policy policy-chain CLI
+How do you reorder policies in a policy chain?	"Use the insert command:
+insert import POLICY_A before POLICY_B
+insert import POLICY_A after POLICY_B
+Policies added later are appended to the end by default."	routing-policy policy-chain CLI
+What is the default BGP import policy?	Accept all valid BGP routes and import them into the routing table (inet.0 or other table depending on configuration). BGP validates routes (e.g., checks for loops in AS-path) before applying the default policy.	routing-policy default-policy BGP
+What is the default BGP export policy?	Accept all active BGP routes in the routing table and advertise them to BGP neighbors. Routes present but not active (e.g., learned from OSPF and preferred over BGP) are NOT advertised by default. No route redistribution by default.	routing-policy default-policy BGP
+What is the default OSPF import policy?	Accept all OSPF routes from SPF calculations (not from neighbors directly) and import them into the routing table. LSAs type 1 and 2 (intra-area topology) are not affected by import policies. Import policies can filter external routes (LSA type 5/7) or summary LSAs (type 3).	routing-policy default-policy OSPF
+"What is the default OSPF export policy?
+[figures/fig_010_p282.png]"	Reject everything (no route redistribution by default). LSAs type 1 and 2 are still created and flooded for interfaces running OSPF (not affected by export policies). An export policy enables redistribution and creates LSAs type 5/7.	routing-policy default-policy OSPF
+What is the default IS-IS import policy?	Accept all IS-IS routes from SPF calculations and import them into the routing table. LSPs sent by neighbors are accepted and placed in the LSDB (not affected by import policies). Import policies (available from Junos 17.1) can filter routes from the LSDB into the routing table.	routing-policy default-policy IS-IS
+"What is the default IS-IS export policy?
+[figures/fig_011_p282.png]"	Reject everything except direct routes for interfaces running IS-IS (which are accepted and advertised). No route redistribution by default. An export policy can control which prefixes are advertised (even for IS-IS interfaces) and enable redistribution (creating external routes with narrow metrics).	routing-policy default-policy IS-IS
+What is the default RIP import policy?	Accept RIP routes from explicitly configured neighbors and import them into the routing table.	routing-policy default-policy RIP
+What is the default RIP export policy?	Reject everything. No RIP routes are generated or forwarded by default. No route redistribution by default.	routing-policy default-policy RIP
+"In the route redistribution example (R2 redistributing static routes into OSPF), why is the policy applied as an export policy under OSPF?
+[figures/fig_003_p283.png]"	"Because R2 is taking routes already in the routing table (static routes) and sending them to OSPF neighbors. Export = FROM the routing table. The policy is applied under [edit protocols ospf] with:
+set export <policy-name>"	routing-policy route-redistribution OSPF export
+How do you verify that a route redistribution policy is working in OSPF?	"On the advertising router:
+show ospf database | match Extern
+On the receiving router:
+show ospf database | match Extern
+show route protocol ospf
+Check for external LSAs (type 5) in the database and the redistributed routes in the routing table with preference 150 (OSPF external default)."	routing-policy route-redistribution OSPF verification
+How do you enable per-flow load balancing in Junos?	"Create a policy with action load-balance per-packet (the command name is legacy; actual behavior is per-flow):
+set policy-options policy-statement <name> then load-balance per-packet
+Apply it as an export policy to the forwarding table:
+set routing-options forwarding-table export <name>"	routing-policy load-balancing forwarding-table
+After applying a load-balancing policy, how do you verify that multiple next hops are installed in the forwarding table?	"Use:
+show route forwarding-table destination <prefix>
+You should see multiple next hops listed (Type ulst for unicast load-sharing table) instead of a single next hop (Type ucst)."	routing-policy load-balancing verification
+What CLI command shows BGP routes received from a neighbor before any import policy is applied?	show route receive-protocol bgp <neighbor-address>	routing-policy BGP verification
+What CLI command shows BGP routes that will be advertised to a neighbor after the export policy is applied?	show route advertising-protocol bgp <neighbor-address>	routing-policy BGP verification
+Where are routing policies configured in the Junos hierarchy?	"Under [edit policy-options]:
+set policy-statement <policy-name> term <term-name> from <match>
+set policy-statement <policy-name> term <term-name> then <action>"	routing-policy CLI configuration
+How do you apply a routing policy to a protocol in Junos?	"Under [edit protocols <protocol>]:
+set import <policy-name>
+or
+set export <policy-name>
+For the forwarding table:
+set routing-options forwarding-table export <policy-name>"	routing-policy CLI configuration

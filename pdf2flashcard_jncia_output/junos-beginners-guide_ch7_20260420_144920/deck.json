@@ -1,0 +1,402 @@
+{
+  "version": 1,
+  "meta": {
+    "deck_title": "junos-beginners-guide — Chapter 7",
+    "track": "jncia",
+    "pdf_path": "/home/ashley/vibes/pdf2flashcard/junos-beginners-guide.pdf",
+    "chapter": 7,
+    "pages": [
+      296,
+      315
+    ],
+    "chapter_detection": "toc",
+    "model": "claude-sonnet-4-5-20250929",
+    "created_at": "2026-04-20T14:50:57.227343+00:00",
+    "key_topic_excerpt_count": 0,
+    "card_count": 42,
+    "figure_count": 1
+  },
+  "cards": [
+    {
+      "front": "What is the most common mistake when a routing policy fails to redistribute routes?",
+      "back": "Missing a terminating action (accept or reject) in the policy term. Without a terminating action, the route is evaluated against the protocol's default policy, which for OSPF export is reject everything.",
+      "tags": [
+        "policy",
+        "troubleshooting",
+        "OSPF"
+      ]
+    },
+    {
+      "front": "How do you verify if OSPF external LSAs are being created for a specific prefix (e.g., 10.x.x.x)?",
+      "back": "Use the command:\nshow ospf database | match extern | match 10\\\n\nThis filters the OSPF database to show only external LSAs matching the pattern.",
+      "tags": [
+        "OSPF",
+        "verification",
+        "LSA"
+      ]
+    },
+    {
+      "front": "How do you check if OSPF routes for a specific prefix are present in the routing table?",
+      "back": "Use the command:\nshow route protocol ospf terse | match 10\\\n\nThis displays only OSPF routes matching the pattern in terse format.",
+      "tags": [
+        "OSPF",
+        "verification",
+        "routing-table"
+      ]
+    },
+    {
+      "front": "A policy term has 'from protocol static' and 'from route-filter 10.0.0.0/8 orlonger' but no protocol specified. What routes will match?",
+      "back": "Both static AND BGP routes (and any other protocol) matching 10.0.0.0/8 orlonger will match. The 'from protocol static' line was likely intended but missing, causing unintended route redistribution from multiple protocols.",
+      "tags": [
+        "policy",
+        "troubleshooting",
+        "match-conditions"
+      ]
+    },
+    {
+      "front": "What is the fix when a policy matches routes from multiple protocols instead of just static routes?",
+      "back": "Add the protocol match condition to the term:\nset term 1 from protocol static\n\nThis ensures only static routes matching the route-filter are processed.",
+      "tags": [
+        "policy",
+        "troubleshooting",
+        "from-statement"
+      ]
+    },
+    {
+      "front": "Why would a policy with term 1 matching '10.1.1.0/24 orlonger accept' and term 2 matching '10.1.1.128/26 exact reject' fail to reject 10.1.1.128/26?",
+      "back": "Terms are evaluated in order. The route 10.1.1.128/26 matches term 1 first (orlonger includes exact matches) and is accepted. Term 2 is never evaluated. The more specific term must come first.",
+      "tags": [
+        "policy",
+        "troubleshooting",
+        "term-order"
+      ]
+    },
+    {
+      "front": "How do you reorder policy terms so more specific matches are evaluated first?",
+      "back": "Use the insert command:\ninsert term 2 before term 1\n\nThis places the more specific term (e.g., exact match) before the less specific term (e.g., orlonger match).",
+      "tags": [
+        "policy",
+        "CLI",
+        "configuration"
+      ]
+    },
+    {
+      "front": "What happens when multiple policies are applied as export policies and they are in the wrong order?",
+      "back": "Policies are evaluated left to right. If a broader policy is listed first, routes may match it and be accepted before reaching a more specific policy that should modify them (e.g., setting a different metric).",
+      "tags": [
+        "policy",
+        "troubleshooting",
+        "policy-order"
+      ]
+    },
+    {
+      "front": "How do you reorder export policies applied to a protocol?",
+      "back": "Use the insert command:\ninsert export POLICY-100 before POLICY-DEFAULT\n\nThis ensures the more specific policy is evaluated first.",
+      "tags": [
+        "policy",
+        "CLI",
+        "configuration"
+      ]
+    },
+    {
+      "front": "What is the difference between route-filter match types 'longer' and 'orlonger'?",
+      "back": "- longer: matches routes with prefix length strictly greater than specified (excludes exact match)\n- orlonger: matches routes with prefix length greater than OR equal to specified (includes exact match)\n\nExample: 10.1.1.0/24 longer matches /25, /26, etc., but NOT /24. orlonger matches /24, /25, /26, etc.",
+      "tags": [
+        "policy",
+        "route-filter",
+        "match-types"
+      ]
+    },
+    {
+      "front": "A policy uses 'route-filter 10.1.1.0/24 longer' but the /24 route itself is not being redistributed. What is the problem and fix?",
+      "back": "Problem: 'longer' excludes the exact /24 prefix.\n\nFix: Change to 'orlonger':\ndelete term 1 from route-filter 10.1.1.0/24 longer\nset term 1 from route-filter 10.1.1.0/24 orlonger\n\nOr use rename:\nrename route-filter 10.1.1.0/24 longer to route-filter 10.1.1.0/24 orlonger",
+      "tags": [
+        "policy",
+        "troubleshooting",
+        "route-filter"
+      ]
+    },
+    {
+      "front": "Why doesn't the 'replace pattern' CLI option work for changing route-filter match types?",
+      "back": "The replace pattern command cannot change the match type portion of a route-filter statement. You must either delete and re-add the route-filter, or use the rename command.",
+      "tags": [
+        "CLI",
+        "policy",
+        "limitations"
+      ]
+    },
+    {
+      "front": "What happens if you configure a second route-filter in a term without deleting the first one?",
+      "back": "Both route-filters will exist in the term. The router will evaluate the route against both filters using longest-match logic, which may not produce the intended behavior. Always delete the old filter first or use rename.",
+      "tags": [
+        "policy",
+        "troubleshooting",
+        "route-filter"
+      ]
+    },
+    {
+      "front": "A policy is applied as 'import' under OSPF but routes are not being redistributed. What is likely wrong?",
+      "back": "The policy should be applied as 'export', not 'import'. Export policies control routes sent TO OSPF neighbors (redistribution from routing table into OSPF). Import policies control routes received FROM OSPF neighbors into the routing table.",
+      "tags": [
+        "policy",
+        "troubleshooting",
+        "direction"
+      ]
+    },
+    {
+      "front": "What is the correct direction for a policy that redistributes static routes into OSPF?",
+      "back": "Export policy applied to OSPF:\nset export POLICY-NAME\n\nThis takes routes from the routing table (static) and sends them to OSPF neighbors.",
+      "tags": [
+        "policy",
+        "OSPF",
+        "export"
+      ]
+    },
+    {
+      "front": "A policy to redistribute BGP routes into OSPF is applied as 'export' under BGP instead of OSPF. What will happen?",
+      "back": "The policy will not redistribute routes into OSPF. It may affect what BGP advertises to BGP peers instead. The policy must be applied as export under OSPF to redistribute BGP routes into OSPF.",
+      "tags": [
+        "policy",
+        "troubleshooting",
+        "protocol"
+      ]
+    },
+    {
+      "front": "What is the correct configuration to redistribute BGP routes into OSPF?",
+      "back": "Apply the policy as export under OSPF (not BGP):\n[edit protocols ospf]\nset export POLICY-NAME\n\nThe policy should match 'from protocol bgp' to select BGP routes from the routing table.",
+      "tags": [
+        "policy",
+        "OSPF",
+        "BGP",
+        "redistribution"
+      ]
+    },
+    {
+      "front": "What is an 'unnamed term' in Junos policy configuration?",
+      "back": "An unnamed term occurs when 'from' or 'then' statements are configured directly under the policy (not within an explicit term). This creates an implicit term that is always placed at the end of the policy, regardless of where it was typed.",
+      "tags": [
+        "policy",
+        "terminology",
+        "configuration"
+      ]
+    },
+    {
+      "front": "What is the danger of having both named terms and an unnamed term in the same policy?",
+      "back": "The unnamed term is always evaluated last and can create unintended matches. For example, a 'then accept' outside any term will accept ALL routes that don't match earlier terms, potentially redistributing the entire routing table.",
+      "tags": [
+        "policy",
+        "troubleshooting",
+        "unnamed-term"
+      ]
+    },
+    {
+      "front": "A policy has 'term 1 from route-filter 10.1.1.0/24 exact' but also 'then accept' outside the term. What routes will be accepted?",
+      "back": "ALL routes will be accepted. Term 1 has no terminating action, so routes matching it fall through. The 'then accept' outside the term (unnamed term) is evaluated last and accepts everything that reaches it, including routes that didn't match term 1.",
+      "tags": [
+        "policy",
+        "troubleshooting",
+        "unnamed-term"
+      ]
+    },
+    {
+      "front": "How do you fix a policy that has an unnamed term accidentally accepting all routes?",
+      "back": "1. Delete the action outside the term:\ndelete then accept\n\n2. Add the action to the intended term:\nset term 1 then accept\n\nThis ensures only routes matching term 1 are accepted.",
+      "tags": [
+        "policy",
+        "troubleshooting",
+        "unnamed-term"
+      ]
+    },
+    {
+      "front": "What is the 'longest match' rule for route-filters within a single term?",
+      "back": "When multiple route-filters exist in a term, the router:\n1. Finds the route-filter with the longest prefix match (most specific)\n2. Evaluates ONLY that route-filter's match type\n3. Does NOT go back to check other route-filters in the term\n\nThis can cause unexpected behavior if not carefully designed.",
+      "tags": [
+        "policy",
+        "route-filter",
+        "longest-match"
+      ]
+    },
+    {
+      "front": "Why would a term with 'route-filter 10.1.1.0/24 orlonger' and 'route-filter 10.1.1.128/26 exact accept' fail to reject 10.1.1.160/28?",
+      "back": "Longest match logic:\n- 10.1.1.160/28 matches both filters on prefix bits\n- Longest match is 10.1.1.128/26 (26 bits vs 24 bits)\n- The /26 filter requires 'exact' /26, but route is /28\n- Route doesn't match, but router does NOT check the /24 filter\n- Route falls through to next term\n\nFix: Split into separate terms.",
+      "tags": [
+        "policy",
+        "troubleshooting",
+        "longest-match"
+      ],
+      "image": "figures/fig_001_p298.png"
+    },
+    {
+      "front": "What is the recommended fix when longest-match logic causes unexpected route-filter behavior?",
+      "back": "Separate the route-filters into different terms, ordered from most specific to least specific:\n\nterm 0: match 10.1.1.128/26 exact → accept\nterm 1: match 10.1.1.0/24 orlonger → reject\nterm 2: match protocol static → accept\n\nThis ensures each route is evaluated against the correct filter.",
+      "tags": [
+        "policy",
+        "troubleshooting",
+        "route-filter"
+      ]
+    },
+    {
+      "front": "What is the default OSPF export policy behavior?",
+      "back": "Reject everything. OSPF does not redistribute any routes by default. You must explicitly configure an export policy to redistribute routes from other protocols or sources into OSPF.",
+      "tags": [
+        "OSPF",
+        "policy",
+        "default-behavior"
+      ]
+    },
+    {
+      "front": "In the troubleshooting topology, which routers run OSPF and which run BGP?",
+      "back": "- R1 and R2: OSPF Area 0 (connected via 172.16.1.0/24)\n- R2 and R3: BGP (connected via 172.16.2.0/24)\n- R2 is the redistribution point between OSPF and BGP",
+      "tags": [
+        "topology",
+        "OSPF",
+        "BGP"
+      ],
+      "image": "figures/fig_001_p298.png"
+    },
+    {
+      "front": "What command shows the detailed configuration of a policy in set format?",
+      "back": "show | display set relative\n\nWhen used in policy configuration mode, this displays all policy statements in set command format, making it easy to see the exact configuration.",
+      "tags": [
+        "CLI",
+        "verification",
+        "policy"
+      ]
+    },
+    {
+      "front": "How do you verify that a specific route is being advertised by OSPF with the correct metric?",
+      "back": "Use:\nshow route <prefix>\n\nExample output shows:\n10.1.1.128/26 *[OSPF/150] 00:00:10, metric 100, tag 0\n\nThe metric field shows the OSPF cost. Preference is 150 for external routes.",
+      "tags": [
+        "OSPF",
+        "verification",
+        "metric"
+      ]
+    },
+    {
+      "front": "What are the two steps for evaluating a route against a route-filter?",
+      "back": "Step 1: Check if the first N bits of the route match the first N bits of the filter prefix (where N = filter's prefix length). Find the longest match if multiple filters exist.\n\nStep 2: Compare the route's prefix length against the filter's match type (exact, orlonger, longer, etc.) for the longest-matching filter only.",
+      "tags": [
+        "policy",
+        "route-filter",
+        "evaluation"
+      ]
+    },
+    {
+      "front": "When troubleshooting a policy, what should you check if routes are being redistributed but with incorrect attributes (metric, tag, etc.)?",
+      "back": "Check:\n1. Policy order (more specific policies should be first)\n2. Term order within the policy (more specific terms first)\n3. That 'then' actions are in the correct term\n4. That the policy is applied in the correct direction (import vs export)\n5. That the policy is applied to the correct protocol",
+      "tags": [
+        "policy",
+        "troubleshooting",
+        "attributes"
+      ]
+    },
+    {
+      "front": "What is the risk of leaving an incorrectly applied policy in the configuration even after adding the correct one?",
+      "back": "The incorrect policy may cause problems later:\n- Consume resources\n- Create unexpected behavior when configuration changes\n- Cause confusion during future troubleshooting\n\nBest practice: Remove incorrect policies even if the correct policy achieves the desired result.",
+      "tags": [
+        "policy",
+        "best-practices",
+        "troubleshooting"
+      ]
+    },
+    {
+      "front": "How do you check what export policies are applied to OSPF and in what order?",
+      "back": "Use:\nshow protocols ospf\n\nOutput shows:\nexport [ POLICY-1 POLICY-2 ];\n\nPolicies are evaluated left to right in the order shown.",
+      "tags": [
+        "OSPF",
+        "verification",
+        "policy"
+      ]
+    },
+    {
+      "front": "What command shows all OSPF external LSAs in the database?",
+      "back": "show ospf database | match Extern\n\nThis filters the OSPF database to show only Type 5 (external) LSAs. Add additional match filters to narrow results (e.g., | match 10\\. for 10.x.x.x prefixes).",
+      "tags": [
+        "OSPF",
+        "verification",
+        "LSA"
+      ]
+    },
+    {
+      "front": "When configuring a policy to redistribute specific static routes, what two 'from' conditions are typically needed?",
+      "back": "1. from protocol static — matches only static routes\n2. from route-filter <prefix> <match-type> — matches the specific prefix(es)\n\nBoth conditions must be met (logical AND) for the route to match the term.",
+      "tags": [
+        "policy",
+        "static-routes",
+        "from-statement"
+      ]
+    },
+    {
+      "front": "What is the effect of configuring 'set term 1 then metric 100' without a terminating action?",
+      "back": "The metric is set to 100, but the route is NOT accepted by this term. The route continues to be evaluated against:\n1. Remaining terms in the policy\n2. Remaining policies (if multiple are applied)\n3. The protocol's default policy (which for OSPF export is reject)\n\nResult: The route is likely rejected and the metric change is lost.",
+      "tags": [
+        "policy",
+        "troubleshooting",
+        "actions"
+      ]
+    },
+    {
+      "front": "What are valid terminating actions in a Junos routing policy?",
+      "back": "- accept: Accept the route and stop policy evaluation\n- reject: Reject the route and stop policy evaluation\n- next term: Move to the next term in the same policy\n- next policy: Move to the next policy in the chain\n\nWithout a terminating action, evaluation continues to the next term/policy.",
+      "tags": [
+        "policy",
+        "actions",
+        "terminating-actions"
+      ]
+    },
+    {
+      "front": "How can you verify which routes in the routing table came from a specific protocol?",
+      "back": "Use:\nshow route protocol <protocol-name> terse\n\nExample:\nshow route protocol ospf terse\nshow route protocol bgp terse\nshow route protocol static terse\n\nAdd match filters to narrow results further.",
+      "tags": [
+        "verification",
+        "routing-table",
+        "CLI"
+      ]
+    },
+    {
+      "front": "What is the Junos CLI syntax to rename a route-filter match type?",
+      "back": "rename route-filter <prefix> <old-match-type> to route-filter <prefix> <new-match-type>\n\nExample:\nrename route-filter 10.1.1.0/24 longer to route-filter 10.1.1.0/24 orlonger\n\nThis is done from the term's 'from' configuration level.",
+      "tags": [
+        "CLI",
+        "policy",
+        "route-filter"
+      ]
+    },
+    {
+      "front": "When multiple route-filters are configured in a single term, how does the router determine which one to use?",
+      "back": "The router uses longest prefix match:\n1. Compares the route against all route-filters based on prefix bits only (ignoring match type)\n2. Selects the route-filter with the most specific (longest) prefix match\n3. Evaluates ONLY that route-filter's match type\n4. Does not check other route-filters even if the longest match fails the match-type test",
+      "tags": [
+        "policy",
+        "route-filter",
+        "longest-match"
+      ]
+    },
+    {
+      "front": "What is a common symptom of having an unnamed term that accepts all routes?",
+      "back": "Unexpected routes appear in:\n- OSPF external LSAs (show ospf database | match Extern)\n- Receiving router's routing table (show route protocol ospf)\n\nThe number of redistributed routes may be much larger than intended, potentially including the entire routing table (e.g., all BGP routes, all static routes, etc.).",
+      "tags": [
+        "policy",
+        "troubleshooting",
+        "unnamed-term"
+      ]
+    },
+    {
+      "front": "What is the best practice to avoid unnamed term issues in Junos policies?",
+      "back": "Always configure 'from' and 'then' statements within explicitly named terms:\n\nset term <name> from ...\nset term <name> then ...\n\nNever configure 'from' or 'then' directly under the policy statement without a term name.",
+      "tags": [
+        "policy",
+        "best-practices",
+        "configuration"
+      ]
+    },
+    {
+      "front": "How do you check if a route-filter is matching routes as expected?",
+      "back": "Use policy tracing or test the policy:\n1. Enable policy tracing: set policy-options traceoptions file <filename> flag all\n2. Or use: test policy <policy-name> <prefix>\n\nAlso verify results:\n- Check OSPF database for expected LSAs\n- Check routing table on receiving router\n- Compare against source router's routing table",
+      "tags": [
+        "policy",
+        "troubleshooting",
+        "verification"
+      ]
+    }
+  ]
+}

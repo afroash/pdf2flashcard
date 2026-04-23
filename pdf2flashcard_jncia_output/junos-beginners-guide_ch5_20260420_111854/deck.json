@@ -1,0 +1,455 @@
+{
+  "version": 1,
+  "meta": {
+    "deck_title": "junos-beginners-guide — Chapter 5",
+    "track": "jncia",
+    "pdf_path": "/home/ashley/vibes/pdf2flashcard/junos-beginners-guide.pdf",
+    "chapter": 5,
+    "pages": [
+      210,
+      230
+    ],
+    "chapter_detection": "toc",
+    "model": "claude-sonnet-4-5-20250929",
+    "created_at": "2026-04-20T11:20:37.724523+00:00",
+    "key_topic_excerpt_count": 0,
+    "card_count": 48,
+    "figure_count": 16
+  },
+  "cards": [
+    {
+      "front": "What is routing, and what is its primary purpose in Layer 3 networks?",
+      "back": "Routing is the process of selecting a path to move packets between disparate Layer 3 networks. Its purpose is to build an end-to-end path between devices across multiple Layer 3 networks, with each router hop supporting routing information to forward traffic toward the destination.",
+      "tags": [
+        "routing",
+        "fundamentals"
+      ]
+    },
+    {
+      "front": "Are routing paths typically stateful or stateless? What does asymmetrical routing mean?",
+      "back": "Routing paths are typically stateless and unidirectional. Asymmetrical routing means the path you take toward a destination is not necessarily the path traffic takes back to you. The Internet is a common example where outbound and return paths may differ.",
+      "tags": [
+        "routing",
+        "fundamentals"
+      ]
+    },
+    {
+      "front": "What devices can perform routing functions in modern networks?",
+      "back": "- Layer 3 switches (default gateway and WAN connectivity)\n- Dedicated routers (for large route tables)\n- Firewalls (stateful devices; asymmetric routing may cause drops)\n- Cloud VPN gateways with routing protocols\nAll provide a dedicated path to the destination.",
+      "tags": [
+        "routing",
+        "devices"
+      ]
+    },
+    {
+      "front": "When do hosts communicate via Layer 2, and when do they require Layer 3 routing?",
+      "back": "Hosts communicate via Layer 2 (using MAC addresses and ARP) within the same broadcast domain (same subnet/VLAN). To reach destinations outside the broadcast domain, they forward packets to a Layer 3 default gateway, which routes the packet toward the destination.",
+      "tags": [
+        "Layer2",
+        "Layer3",
+        "fundamentals"
+      ],
+      "image": "figures/fig_015_p212.png"
+    },
+    {
+      "front": "Describe the packet forwarding process when a PC accesses a server on the Internet.",
+      "back": "1. PC ARPs for the MAC address of its default gateway (the Layer 3 switch IRB interface).\n2. The Layer 3 switch looks up the destination in its routing table.\n3. The switch forwards the packet to the next hop.\n4. This continues hop-by-hop until the packet reaches its destination or is dropped.",
+      "tags": [
+        "forwarding",
+        "Layer3"
+      ],
+      "image": "figures/fig_016_p212.png"
+    },
+    {
+      "front": "What is the Junos routing table, and what does it contain?",
+      "back": "The routing table consolidates routing information from multiple sources: locally configured interfaces (direct/local routes), routing protocols, and static routes. Junos selects a single active unicast route per destination for forwarding and uses it to build the forwarding table.",
+      "tags": [
+        "routing-table",
+        "Junos"
+      ]
+    },
+    {
+      "front": "How does Junos separate control and forwarding planes in routing?",
+      "back": "The Routing Engine (RE) maintains the routing table and selects active routes, then builds a forwarding table. The RE's forwarding table is installed into the Packet Forwarding Engine (PFE), which performs high-speed packet forwarding using ASICs.",
+      "tags": [
+        "control-plane",
+        "forwarding-plane",
+        "Junos"
+      ],
+      "image": "figures/fig_009_p213.png"
+    },
+    {
+      "front": "What are the default Junos routing tables for IPv4 and IPv6 unicast routes?",
+      "back": "- inet.0: IPv4 unicast routes\n- inet6.0: IPv6 unicast routes\nJunos segments routing tables by protocol family, making it easier to review each family without noise from other protocols.",
+      "tags": [
+        "routing-table",
+        "Junos"
+      ]
+    },
+    {
+      "front": "List three specialized Junos routing tables and their purposes.",
+      "back": "- inet.1: used for multicast forwarding\n- inet.3: used to resolve BGP next-hops for RSVP/LDP label switched paths (MPLS)\n- mpls.0: used to resolve labels to their LSP next-hop (MPLS)",
+      "tags": [
+        "routing-table",
+        "Junos",
+        "MPLS"
+      ]
+    },
+    {
+      "front": "What is route preference in Junos, and how does it differ from metric?",
+      "back": "Route preference (also called administrative distance) is a locally significant tiebreaker used to select the active route when identical-length routes are learned from multiple sources. Lower preference wins. Metric is protocol-specific and can affect route selection further along the path; do not conflate the two.",
+      "tags": [
+        "route-preference",
+        "metric",
+        "Junos"
+      ],
+      "image": "figures/fig_008_p214.png"
+    },
+    {
+      "front": "What are the default route preferences for Direct, Local, and Static routes in Junos?",
+      "back": "- Direct: 0 (created from interface IP/netmask)\n- Local: 0 (host route for the interface IP)\n- Static: 5 (manually defined routes)",
+      "tags": [
+        "route-preference",
+        "Junos"
+      ]
+    },
+    {
+      "front": "When multiple equal-length routes exist in the routing table, which route becomes active?",
+      "back": "The route with the lowest route preference becomes active. For example, a Static route (preference 5) is preferred over an OSPF internal route (preference 10). The active route is then installed in the forwarding table.",
+      "tags": [
+        "route-preference",
+        "routing-table"
+      ],
+      "image": "figures/fig_005_p215.png"
+    },
+    {
+      "front": "What is the Junos forwarding table, and how is it built?",
+      "back": "The forwarding table stores destination networks, next hops, and egress interfaces for packet forwarding. It is built from the active routes in the routing table. The RE's forwarding table is installed into the PFE for high-speed forwarding.",
+      "tags": [
+        "forwarding-table",
+        "Junos"
+      ],
+      "image": "figures/fig_013_p218.png"
+    },
+    {
+      "front": "What is the longest prefix match rule in routing and forwarding?",
+      "back": "The longest prefix match always wins: the most specific route (longest netmask) is preferred. For example, if both 192.168.1.0/24 and 192.168.1.0/27 exist, traffic to 192.168.1.5 uses the /27 route because it is more specific.",
+      "tags": [
+        "forwarding",
+        "longest-prefix-match"
+      ]
+    },
+    {
+      "front": "What is the purpose of the permanent default reject entry in the Junos forwarding table?",
+      "back": "If no default route exists and the destination is not in the routing table, the router must respond. The permanent reject entry generates an ICMP unreachable message from the routing engine to notify the source that the packet cannot be forwarded.",
+      "tags": [
+        "forwarding-table",
+        "Junos"
+      ]
+    },
+    {
+      "front": "How does the PFE forward a packet destined for a remote network?",
+      "back": "1. Packet arrives on an ingress interface.\n2. PFE performs a destination lookup in the forwarding table.\n3. If the destination is remote, the packet is forwarded out the egress next-hop interface.\nThis high-speed forwarding is done by ASICs in the PFE.",
+      "tags": [
+        "forwarding",
+        "PFE"
+      ],
+      "image": "figures/fig_001_p219.png"
+    },
+    {
+      "front": "What is the default (master) routing instance in Junos, and what tables does it contain?",
+      "back": "The master routing instance is the default forwarding instance in Junos. It contains the default routing tables inet.0 (IPv4 unicast) and inet6.0 (IPv6 unicast).",
+      "tags": [
+        "routing-instance",
+        "Junos"
+      ]
+    },
+    {
+      "front": "How do you configure a user-defined virtual-router routing instance in Junos?",
+      "back": "Under [edit routing-instances <name>], set:\n- instance-type virtual-router;\n- routing-options (e.g., static routes);\n- protocols (e.g., OSPF);\n- interface <iface.unit>;\nEach instance has its own routing tables (e.g., <name>.inet.0).",
+      "tags": [
+        "routing-instance",
+        "Junos",
+        "configuration"
+      ]
+    },
+    {
+      "front": "Can the same physical interface belong to multiple routing instances in Junos?",
+      "back": "Yes, as long as the logical unit number is unique per routing instance. For example, ge-0/0/0.100 can belong to one instance and ge-0/0/0.200 to another.",
+      "tags": [
+        "routing-instance",
+        "Junos"
+      ]
+    },
+    {
+      "front": "How do you test reachability for a specific routing instance in Junos?",
+      "back": "Use the routing-instance keyword:\nping routing-instance <instance-name> <destination>\nWithout it, the command uses the master routing instance (inet.0).",
+      "tags": [
+        "routing-instance",
+        "Junos",
+        "troubleshooting"
+      ]
+    },
+    {
+      "front": "What are static routes in Junos, and what is their default preference?",
+      "back": "Static routes are manually defined routes with a default preference of 5. They require a next hop that is reachable via a directly connected interface by default. If the next hop is not directly connected, the route is hidden.",
+      "tags": [
+        "static-routes",
+        "Junos"
+      ],
+      "image": "figures/fig_011_p221.png"
+    },
+    {
+      "front": "How do you configure a basic static route in Junos?",
+      "back": "Under [edit routing-options static]:\nroute <prefix> next-hop <next-hop-ip>;\nExample:\nroute 10.1.1.0/24 next-hop 172.31.254.2;",
+      "tags": [
+        "static-routes",
+        "Junos",
+        "configuration"
+      ]
+    },
+    {
+      "front": "What are the discard and reject actions for static routes in Junos?",
+      "back": "- discard: silently drops packets (black-hole) without notification.\n- reject: drops packets and sends an ICMP unreachable message back to the source.\nExample:\nroute 192.168.10.0/24 discard;\nroute 192.168.11.0/24 reject;",
+      "tags": [
+        "static-routes",
+        "Junos",
+        "configuration"
+      ]
+    },
+    {
+      "front": "What does the no-readvertise knob do for a static route in Junos?",
+      "back": "It prevents the static route from being redistributed into another routing protocol. Useful for management or security networks where you do not want accidental transit traffic.",
+      "tags": [
+        "static-routes",
+        "Junos",
+        "configuration"
+      ]
+    },
+    {
+      "front": "What are qualified next hops in Junos, and when would you use them?",
+      "back": "Qualified next hops allow you to configure primary and backup static routes by assigning different preference values to each next hop. The primary has lower preference; the backup has higher preference (but still lower than dynamic protocols like OSPF).",
+      "tags": [
+        "static-routes",
+        "qualified-next-hop",
+        "Junos"
+      ],
+      "image": "figures/fig_014_p222.png"
+    },
+    {
+      "front": "How do you configure a static route with a qualified next hop in Junos?",
+      "back": "Under [edit routing-options static]:\nroute <prefix> {\n  next-hop <primary-ip>;\n  qualified-next-hop <backup-ip> {\n    preference <value>;\n  }\n}\nExample:\nroute 10.1.1.0/24 {\n  next-hop 172.31.254.2;\n  qualified-next-hop 172.31.253.3 {\n    preference 9;\n  }\n}",
+      "tags": [
+        "static-routes",
+        "qualified-next-hop",
+        "Junos",
+        "configuration"
+      ]
+    },
+    {
+      "front": "What happens when the primary path for a qualified next-hop static route fails?",
+      "back": "The qualified next hop (backup route) becomes the active route. When the primary path is restored (e.g., interface re-enabled), the primary static route resumes as the active route due to its lower preference.",
+      "tags": [
+        "static-routes",
+        "qualified-next-hop",
+        "Junos"
+      ]
+    },
+    {
+      "front": "What is the resolve option for static routes in Junos, and when is it needed?",
+      "back": "By default, Junos requires the static route next hop to be directly connected. The resolve option enables recursive next-hop resolution: the next hop can be resolved by another active route (or default route) in the routing table. Without resolve, the route remains hidden if the next hop is not directly connected.",
+      "tags": [
+        "static-routes",
+        "resolve",
+        "Junos"
+      ],
+      "image": "figures/fig_012_p224.png"
+    },
+    {
+      "front": "How do you configure a static route with the resolve option in Junos?",
+      "back": "Under [edit routing-options static]:\nroute <prefix> {\n  next-hop <indirect-ip>;\n  resolve;\n}\nExample:\nroute 0.0.0.0/0 {\n  next-hop 10.2.2.2;\n  resolve;\n}\nThe next hop 10.2.2.2 must be reachable via another route (e.g., OSPF).",
+      "tags": [
+        "static-routes",
+        "resolve",
+        "Junos",
+        "configuration"
+      ]
+    },
+    {
+      "front": "How can you verify that a static route is using an indirect (resolved) next hop?",
+      "back": "Use:\nshow route forwarding-table\nLook for the Type field: indr indicates an indirect route. The physical next-hop MAC address is shown for the egress interface.",
+      "tags": [
+        "static-routes",
+        "resolve",
+        "Junos",
+        "troubleshooting"
+      ]
+    },
+    {
+      "front": "Compare dynamic routing protocols to static routing: benefits and trade-offs.",
+      "back": "Static: easy to configure and control in small networks; becomes complex and error-prone at scale.\nDynamic: automatically learns and distributes routes; supports redundancy, diverse paths, and optimal path selection via metrics/policy; scales better but adds protocol overhead and complexity.",
+      "tags": [
+        "routing",
+        "dynamic-routing",
+        "static-routes"
+      ]
+    },
+    {
+      "front": "What are Interior Gateway Protocols (IGPs), and give examples.",
+      "back": "IGPs operate within a single autonomous system (AS) under one administrative control. They provide routing within an organization.\nExamples: OSPF, OSPFv3, IS-IS, RIP, RIPng.",
+      "tags": [
+        "IGP",
+        "routing-protocols"
+      ]
+    },
+    {
+      "front": "What are Exterior Gateway Protocols (EGPs), and what is the primary example?",
+      "back": "EGPs enable communication between different autonomous systems (different administrative controls). BGP (Border Gateway Protocol) is the only EGP in use today and is the protocol of the Internet.",
+      "tags": [
+        "EGP",
+        "BGP",
+        "routing-protocols"
+      ],
+      "image": "figures/fig_004_p227.png"
+    },
+    {
+      "front": "What is OSPF, and what type of routing protocol is it?",
+      "back": "OSPF (Open Shortest Path First) is a link-state Interior Gateway Protocol (IGP) commonly used in enterprise networks. Each router floods Link State Advertisements (LSAs) describing its view of the network within an Area. OSPF runs the Dijkstra algorithm to calculate the best path.",
+      "tags": [
+        "OSPF",
+        "IGP",
+        "link-state"
+      ],
+      "image": "figures/fig_010_p227.png"
+    },
+    {
+      "front": "How does OSPF build its routing database?",
+      "back": "Each OSPF router floods LSAs to all routers in the same Area. Every router builds a complete LSA database for the Area. OSPF then runs the Dijkstra algorithm on this database to compute the shortest path tree and populate the routing table.",
+      "tags": [
+        "OSPF",
+        "LSA",
+        "link-state"
+      ],
+      "image": "figures/fig_003_p228.png"
+    },
+    {
+      "front": "Where is OSPF configured in Junos, and what must you specify?",
+      "back": "OSPF is configured under [edit protocols ospf]. You must specify:\n- area <area-id> (e.g., area 0 or 0.0.0.0)\n- interface <iface.unit> (logical unit number is important)\nFor routing instances, OSPF is under [edit routing-instances <name> protocols ospf].",
+      "tags": [
+        "OSPF",
+        "Junos",
+        "configuration"
+      ]
+    },
+    {
+      "front": "How do you configure OSPF on two interfaces and a loopback in Junos?",
+      "back": "Under [edit protocols ospf]:\narea 0.0.0.0 {\n  interface ge-0/0/0.0;\n  interface ge-0/0/1.0;\n  interface lo0.0 passive;\n}\nThe passive keyword advertises the loopback as an internal route but prevents neighbor adjacencies on it.",
+      "tags": [
+        "OSPF",
+        "Junos",
+        "configuration"
+      ]
+    },
+    {
+      "front": "What does the passive keyword do for an OSPF interface in Junos?",
+      "back": "The passive keyword adds the interface as an internal OSPF route (advertised in LSAs) but prevents OSPF from forming neighbor adjacencies on that interface. Commonly used on loopback or edge interfaces.",
+      "tags": [
+        "OSPF",
+        "Junos",
+        "configuration"
+      ]
+    },
+    {
+      "front": "How do you verify OSPF neighbor adjacencies in Junos?",
+      "back": "Use:\nshow ospf neighbor\nOutput shows neighbor address, interface, state (e.g., Full), router ID, priority, and dead timer.",
+      "tags": [
+        "OSPF",
+        "Junos",
+        "troubleshooting"
+      ]
+    },
+    {
+      "front": "What is the default OSPF route preference in Junos for internal and external routes?",
+      "back": "- OSPF internal routes: preference 10\n- OSPF external routes (redistributed from another protocol): preference 150",
+      "tags": [
+        "OSPF",
+        "route-preference",
+        "Junos"
+      ]
+    },
+    {
+      "front": "What is the default OSPF metric (cost) per link in Junos, and how can you change it?",
+      "back": "By default, each OSPF link has a cost of 1. You can change the metric or cost for an interface under the OSPF interface configuration. Be careful: cost changes affect path selection across the entire Area and can introduce asymmetric routing.",
+      "tags": [
+        "OSPF",
+        "metric",
+        "Junos"
+      ]
+    },
+    {
+      "front": "How do you view OSPF routes in the Junos routing table?",
+      "back": "Use:\nshow route protocol ospf\nThis displays only OSPF-learned routes, including metric and next hops. By default, only one next hop is active unless load balancing is configured.",
+      "tags": [
+        "OSPF",
+        "Junos",
+        "troubleshooting"
+      ]
+    },
+    {
+      "front": "How do you view the OSPF link-state database in Junos?",
+      "back": "Use:\nshow ospf database\nOutput shows LSA type, ID, advertising router, sequence number, age, options, checksum, and length. An asterisk (*) indicates LSAs generated by the local router.",
+      "tags": [
+        "OSPF",
+        "LSA",
+        "Junos",
+        "troubleshooting"
+      ]
+    },
+    {
+      "front": "What information is in an OSPF Router LSA (Type 1)?",
+      "back": "A Router LSA describes the router's links and their states. It lists:\n- Transit networks (links to other OSPF routers)\n- Stub networks (passive interfaces, no OSPF neighbors)\n- Link IDs, data, type, and metric\nUse:\nshow ospf database advertising-router <router-id> detail",
+      "tags": [
+        "OSPF",
+        "LSA",
+        "Junos"
+      ]
+    },
+    {
+      "front": "What Junos command shows detailed information for a specific OSPF LSA?",
+      "back": "show ospf database advertising-router <router-id> detail\nThis displays the full LSA content, including link count, link types (Transit, Stub), metrics, and topology information.",
+      "tags": [
+        "OSPF",
+        "LSA",
+        "Junos",
+        "troubleshooting"
+      ]
+    },
+    {
+      "front": "What is the significance of OSPF Area 0 (backbone area)?",
+      "back": "Area 0 (0.0.0.0) is the OSPF backbone area. All other areas must connect to Area 0 to exchange inter-area routes. OSPF uses a hierarchical design with Area 0 at the core.",
+      "tags": [
+        "OSPF",
+        "Area0",
+        "design"
+      ]
+    },
+    {
+      "front": "How does Junos represent OSPF area numbers in configuration?",
+      "back": "You can configure an area as a short number (e.g., area 0) or a 32-bit dotted-decimal (e.g., area 0.0.0.0). Junos automatically converts short numbers to 32-bit format in the configuration and output.",
+      "tags": [
+        "OSPF",
+        "Junos",
+        "configuration"
+      ]
+    },
+    {
+      "front": "What is the purpose of the OSPF router ID, and how is it selected in Junos?",
+      "back": "The OSPF router ID uniquely identifies the router in the OSPF domain. It is used for LSA generation and neighbor identification. Junos selects the highest IP on a loopback interface by default, or you can manually configure it under [edit routing-options router-id <ip>].",
+      "tags": [
+        "OSPF",
+        "router-id",
+        "Junos"
+      ]
+    }
+  ]
+}

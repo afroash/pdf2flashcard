@@ -1,0 +1,127 @@
+Front	Back	Tags
+What is a firewall filter in Junos?	A firewall filter is a stateless packet-processing mechanism that allows granular control over traffic entering or leaving a Junos device. It can match packets using header fields (IP protocol, source/destination address, port, etc.) and perform actions such as permit, drop, rate-limit, log, count, assign forwarding class, or perform policy-based routing (filter-based forwarding).	firewall-filter basics
+How do firewall filters differ from routing policies in Junos?	Routing policies operate at the control plane and work with routes (route advertisements, attributes, etc.). Firewall filters operate at the data plane (PFE) and work with packets. Filters are enforced in hardware on the PFE, not the RE.	firewall-filter routing-policy control-plane data-plane
+Are Junos firewall filters stateful or stateless?	Junos firewall filters are stateless. Every packet is processed independently; no information about previous packets or flow sessions is kept. Return traffic is not automatically allowed. (Stateful filtering is available on SRX Series devices.)	firewall-filter stateless
+"What is the basic structure of a Junos firewall filter?
+[figures/fig_014_p318.png]"	"A firewall filter has a name and contains one or more terms. Each term has:
+- A name
+- A from section (match conditions)
+- A then section (actions and action modifiers)
+Terms are evaluated in sequence until a terminating action is reached."	firewall-filter structure
+What are the three main terminating actions in a firewall filter?	"1. accept – Accept packet for forwarding.
+2. discard – Silently drop the packet.
+3. reject – Drop the packet and send a message (default: ICMP destination unreachable) to the source.
+Other terminating actions exist, e.g. routing-instance for filter-based forwarding."	firewall-filter actions
+When should you use reject vs. discard in a firewall filter?	Use reject if you want to notify the user/application that they are being blocked (avoids timeout frustration). Use discard if you are blocking an attack, to avoid giving feedback to the attacker.	firewall-filter actions
+What are some common action modifiers in firewall filters?	"- count – Count packets and bytes matching the term (named counter).
+- log – Log the packet to a memory buffer (show firewall log).
+- syslog – Log the packet using syslog (show log <filename>).
+- policer – Apply a policer to rate-limit the traffic."	firewall-filter actions
+What is the implicit action when you use an action modifier (e.g. count or log) without a terminating action?	If you have an action modifier in a term, a terminating action of accept is implied. So count alone means count and accept. To count and reject, you must explicitly include both count and reject.	firewall-filter actions implicit-accept
+What does the next term flow control action do in a firewall filter?	next term tells Junos to proceed to the next term rather than terminate at the current one. It is useful to override the default accept action that comes with action modifiers (e.g. to count and then continue evaluation).	firewall-filter actions next-term
+What is the implicit discard term at the end of every firewall filter?	Every filter has an implicit discard action at the end. All packets that are not explicitly allowed (accepted) by a term are silently dropped. This is a very common source of mistakes.	firewall-filter implicit-discard
+Where are firewall filters for family inet traffic configured in Junos?	"Firewall filters for IP (family inet) traffic are configured in the [edit firewall family inet] hierarchy. For example:
+[edit firewall family inet filter my-filter]
+set term allow-icmp from protocol icmp
+set term allow-icmp then accept"	firewall-filter configuration
+How do you apply a firewall filter to an interface in Junos?	"Apply a firewall filter in the input or output direction to a logical interface under [edit interfaces <iface> unit <unit> family inet]:
+set interfaces lt-0/0/10 unit 1 family inet filter input my-filter
+The filter processes packets entering or leaving that interface."	firewall-filter interface configuration
+How do you view firewall filter counters and logs?	"- show firewall – Display filter counters (packets and bytes per named counter).
+- show firewall log – Display packets logged to memory buffer.
+- show log <filename> – Display syslog entries if syslog action is used."	firewall-filter verification show-commands
+What is a firewall filter chain (filter list) in Junos?	On EX, MX, M, and T-series devices, you can apply multiple filters as a list in the input or output direction using input-list or output-list. All terms of all filters are evaluated sequentially as configured. This allows modular filter configuration.	firewall-filter filter-chain
+How do you use prefix lists in firewall filters?	"You can match source or destination addresses using prefix lists defined under [edit policy-options prefix-list <name>]. In the filter term:
+from {
+  destination-prefix-list {
+    allowed-addresses;
+  }
+}
+The prefix-lists are the same ones used in routing policies."	firewall-filter prefix-list
+How do you change the order of terms in a firewall filter?	"Use the insert command to move a term before or after another term. For example:
+insert term gre before term reject-else
+This is important because terms are evaluated top-to-bottom."	firewall-filter configuration insert
+What is a policer in Junos?	A policer is a rate-limiter that constrains the speed of traffic. Policers can be applied directly to a logical interface or used in conjunction with firewall filters. They implement a token bucket algorithm to enforce bandwidth-limit and burst-size-limit.	policer rate-limiting
+"Describe the token bucket algorithm used by Junos policers.
+[figures/fig_003_p328.png]"	Tokens are added to a virtual bucket at a rate proportional to bandwidth-limit. The bucket holds up to burst-size-limit tokens. When a packet arrives, tokens (proportional to packet size) are removed from the bucket and the packet is forwarded. If not enough tokens are available, the policer action (e.g. discard) is applied. On average, traffic speed does not exceed bandwidth-limit.	policer token-bucket
+What are the typical units for bandwidth-limit and burst-size-limit in a policer?	"- bandwidth-limit is configured in bits per second (bps, kbps, mbps, etc.).
+- burst-size-limit is configured in bytes (B, KB, MB, etc.).
+Standard recommendation for burst-size-limit: about 5 ms × interface speed, but not less than 10 MTU values."	policer configuration
+How do you configure a policer in Junos?	"Under [edit firewall policer <name>]:
+set if-exceeding bandwidth-limit 64k
+set if-exceeding burst-size-limit 15k
+set then discard
+Then apply it to an interface or use it in a firewall filter term:
+set term limit-local-subnet then policer limit-64K"	policer configuration
+"How do you filter control plane traffic (traffic destined to the RE) in Junos?
+[figures/fig_008_p330.png]"	Apply a firewall filter to the loopback interface (lo0). This filter affects management and control plane traffic (SSH, FTP, Telnet, OSPF, BGP, RADIUS, DNS, NTP, etc.) but not transit traffic. Configure carefully to avoid locking yourself out or breaking routing protocols.	firewall-filter control-plane lo0
+What is a best practice when applying a firewall filter to lo0?	Use commit confirmed to avoid locking yourself out. If the filter breaks your session or routing, the commit will automatically roll back after a timeout unless you confirm it. Always test carefully and ensure you allow necessary protocols (SSH, routing protocols, etc.).	firewall-filter lo0 best-practice
+What does the except keyword do in a firewall filter prefix-list match?	"The except keyword inverts the match. For example:
+source-prefix-list {
+  ssh-allowed except;
+}
+matches all sources except those in the ssh-allowed prefix-list. This is useful for blocking traffic from all sources except an allowed list."	firewall-filter prefix-list except
+What happens if you omit the from statement in a firewall filter term?	If there is no from statement, all packets will match that term. This is commonly used for a final permit-all or discard-all term.	firewall-filter implicit-behavior
+What happens if you omit the then statement in a firewall filter term?	"If there is no then statement, the implicit action is accept. This is valid but discouraged for clarity. For example:
+term local-subnet {
+  from {
+    source-address { 172.16.0.0/24; }
+  }
+}
+will accept all traffic from 172.16.0.0/24."	firewall-filter implicit-accept
+How can you match TCP session direction in a stateless firewall filter?	"Use tcp-initial to match the first packet (SYN) of a TCP session. This allows you to filter based on session initiation direction. For example, to reject TCP sessions initiated from outside:
+from {
+  protocol tcp;
+  tcp-initial;
+}
+then reject;
+Note: this is not as secure as stateful filtering (e.g. SRX)."	firewall-filter TCP tcp-initial
+What is unicast reverse-path-forwarding (uRPF)?	uRPF is a method of protecting against IP address spoofing. When a packet arrives on an interface, the router performs a reverse route lookup for the packet's source address and compares the resulting interface with the actual incoming interface. If they do not match, the packet is treated as spoofed and typically dropped.	uRPF security spoofing
+What are the two modes of uRPF in Junos?	"1. Strict mode: Packet is accepted only if the source address matches a route whose next-hop interface(s) include the incoming interface.
+2. Loose mode: Packet is accepted if the source address matches any prefix in the routing table (regardless of next-hop interface). Default route is ignored on MPCs and MX80."	uRPF strict loose
+How do you enable uRPF strict mode on an interface in Junos?	"Under [edit interfaces <iface> unit <unit> family inet]:
+set rpf-check
+Strict mode is the default. To enable loose mode:
+set rpf-check mode loose"	uRPF configuration
+What is a uRPF fail-filter and when is it used?	"A fail-filter is a firewall filter applied to allow traffic that would otherwise be dropped by uRPF. This is useful for asymmetric routing or DHCP/BOOTP traffic (which uses 0.0.0.0 source and 255.255.255.255 destination). Configure:
+set rpf-check fail-filter <filter-name>"	uRPF fail-filter
+What does the unicast-reverse-path feasible-paths option do?	"By default, Junos only uses active routes for strict mode uRPF. The feasible-paths option tells Junos to also use non-active (backup/feasible) routes for the uRPF check. This is useful in asymmetric routing scenarios. Configure:
+set routing-options forwarding-table unicast-reverse-path feasible-paths"	uRPF feasible-paths asymmetric-routing
+How do you verify uRPF is enabled and check for RPF failures on an interface?	"show interfaces <iface> extensive | match RPF
+Look for:
+- Flags: uRPF (strict) or uRPF-loose (loose mode)
+- RPF Failures: Packets: <count>, Bytes: <count>"	uRPF verification show-commands
+What is the difference between a hard policer and a soft policer?	A hard policer discards excessive traffic (then discard). A soft policer changes the forwarding class and/or loss priority of excessive traffic instead of dropping it. The chapter example uses a hard policer.	policer
+"What is the lab topology used in Chapter 8?
+[figures/fig_013_p320.png]"	The topology uses two vMX routers (vMX-1 and vMX-2) connected via ge-0/0/0 and ge-0/0/1. vMX-1 has routing instances host-A (172.16.0.0/24) and vMX-2 has host-B (172.17.0.0/24), emulated using local tunnel (lt) interfaces. IP reachability is configured between host-A and host-B.	topology lab
+What are local tunnel (lt) interfaces used for in the Chapter 8 lab?	Local tunnel (lt) interfaces are used to connect routing instances (emulating end hosts) within a single router. They can be treated like physical Ethernet interfaces for the purpose of applying firewall filters and testing traffic flows.	topology lt-interface
+What is the purpose of the show firewall command?	show firewall displays firewall filter statistics, including named counters (packets and bytes) for each term. It helps verify that filters are matching and processing traffic as expected.	firewall-filter verification show-commands
+What is the purpose of the show firewall log command?	show firewall log displays packets that have been logged to a memory buffer by firewall filter terms with the log action. It shows timestamp, filter name, action, interface, protocol, source address, and destination address.	firewall-filter verification show-commands
+How do you monitor traffic on an interface in Junos?	Use the monitor traffic interface <iface> command. This is similar to tcpdump and shows packets entering or leaving the interface. Use <detail> or <extensive> for full protocol decode, and <no-resolve> to avoid reverse DNS lookups.	troubleshooting monitor-traffic
+What is the significance of the tcp-established match condition?	tcp-established matches packets of an established TCP connection (i.e. packets with ACK or RST flags set, but not SYN-only). This is useful for allowing return traffic in a stateless filter, though it is not as secure as stateful filtering.	firewall-filter TCP
+What is the significance of the tcp-flags match condition?	tcp-flags allows you to match specific TCP flags (SYN, ACK, FIN, RST, etc.) in symbolic or hex format. This gives fine-grained control over TCP session state matching in a stateless filter.	firewall-filter TCP
+What is the difference between input and output filters on an interface?	"- Input filter: Applied to packets entering the interface (before routing decision).
+- Output filter: Applied to packets leaving the interface (after routing decision).
+Both are configured under [edit interfaces <iface> unit <unit> family inet filter]."	firewall-filter interface
+What is the purpose of the insert command in firewall filter configuration?	"The insert command is used to change the order of terms in a filter. For example:
+insert term gre before term reject-else
+This is important because terms are evaluated sequentially, and order matters."	firewall-filter configuration insert
+What is the purpose of the count action modifier?	"The count action modifier counts packets and bytes matching the term using a named counter. You can view the counter with show firewall. For example:
+set term allow-icmp then count icmp-counter"	firewall-filter actions count
+What is the purpose of the log action modifier?	"The log action modifier logs the packet to a memory buffer. You can view the log with show firewall log. For example:
+set term allow-icmp then log"	firewall-filter actions log
+What is the purpose of the syslog action modifier?	"The syslog action modifier logs the packet using Junos syslog functionality. You can view the log with show log <filename>. For example:
+set term allow-icmp then syslog"	firewall-filter actions syslog
+What is the purpose of the policer action modifier?	"The policer action modifier applies a named policer to rate-limit the traffic matching the term. For example:
+set term limit-local-subnet then policer limit-64K"	firewall-filter actions policer
+What is the purpose of the routing-instance terminating action?	The routing-instance terminating action directs packets to a specified routing instance, performing filter-based forwarding (FBF) or policy-based routing (PBR). This is an advanced use case beyond basic permit/deny filtering.	firewall-filter actions FBF PBR
+What is the purpose of the reject action modifier?	"The reject action drops the packet and sends a message to the source (default: ICMP destination unreachable). You can configure other message types, including TCP reset for TCP traffic. For example:
+set term reject-else then reject"	firewall-filter actions reject
+What is the purpose of the discard action?	"The discard action silently drops the packet without sending any message to the source. This is useful for blocking attacks without giving feedback to the attacker. For example:
+set term discard-all then discard"	firewall-filter actions discard
+What is the purpose of the accept action?	"The accept action accepts the packet for forwarding. It is a terminating action, so no further terms are evaluated. For example:
+set term allow-icmp then accept"	firewall-filter actions accept
+What is the purpose of the next term action?	"The next term action tells Junos to proceed to the next term rather than terminate at the current one. It is useful to override the default accept action that comes with action modifiers (e.g. to count and then continue evaluation). For example:
+set term count-icmp then count icmp-counter next term"	firewall-filter actions next-term
+What is the purpose of the from statement in a firewall filter term?	The from statement specifies match conditions (criteria) for the term. It can match on packet header fields such as protocol, source/destination address, port, ICMP type/code, TCP flags, etc. If the packet matches all conditions, the then actions are applied.	firewall-filter from
+What is the purpose of the then statement in a firewall filter term?	The then statement specifies actions and action modifiers to apply if the packet matches the from conditions. It can include terminating actions (accept, reject, discard), action modifiers (count, log, syslog, policer), and flow control actions (next term).	firewall-filter then

@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Flashcards — junos-beginners-guide — Chapter 6</title>
+  <style>
+    :root {
+      font-family: system-ui, sans-serif;
+      background: #12141a;
+      color: #e8eaef;
+    }
+    body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; align-items: center;
+      padding: 1rem; box-sizing: border-box; }
+    h1 { font-size: 1rem; font-weight: 600; opacity: 0.85; margin: 0 0 0.75rem; text-align: center; }
+    .bar { width: min(720px, 100%); display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 0.5rem; gap: 0.5rem; flex-wrap: wrap; }
+    button {
+      background: #2a3142; color: #e8eaef; border: 1px solid #3d4659; border-radius: 8px;
+      padding: 0.45rem 0.9rem; cursor: pointer; font-size: 0.9rem;
+    }
+    button:hover { background: #343d52; }
+    .card-wrap {
+      width: min(720px, 100%); flex: 1 1 auto; display: flex; align-items: center; justify-content: center;
+      perspective: 1200px; min-height: min(300px, 36vh);
+    }
+    .card-wrap.has-figure {
+      min-height: clamp(380px, 82vh, 900px);
+      align-items: stretch;
+    }
+    .card {
+      width: 100%; min-height: min(240px, 32vh); position: relative; cursor: pointer;
+      transform-style: preserve-3d; transition: transform 0.35s ease;
+      align-self: center;
+    }
+    .card-wrap.has-figure .card {
+      min-height: clamp(340px, 74vh, 820px);
+      align-self: stretch;
+      max-width: 720px;
+    }
+    .card.flipped { transform: rotateY(180deg); }
+    .face {
+      position: absolute; inset: 0; backface-visibility: hidden; border-radius: 12px;
+      padding: 1.25rem; box-sizing: border-box; display: flex; align-items: center; justify-content: center;
+      text-align: center; line-height: 1.45; border: 1px solid #3d4659;
+    }
+    .front { background: #1c2230; }
+    .back {
+      background: #232a3d; transform: rotateY(180deg);
+      align-items: stretch;
+      justify-content: flex-start;
+    }
+    .back-content {
+      width: 100%;
+      height: 100%;
+      max-height: min(52vh, 520px);
+      overflow-y: auto;
+      text-align: left;
+      line-height: 1.5;
+      padding-right: 0.25rem;
+      box-sizing: border-box;
+    }
+    .back-content.has-figure {
+      max-height: min(72vh, 800px);
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+    .back-figure {
+      flex-shrink: 0;
+    }
+    .back-figure img {
+      display: block;
+      max-width: 100%;
+      height: auto;
+      max-height: min(38vh, 420px);
+      object-fit: contain;
+      border-radius: 8px;
+      border: 1px solid #3d4659;
+    }
+    .back-content.has-figure .back-text {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+    }
+    .back-content p {
+      margin: 0 0 0.7rem 0;
+    }
+    .back-content p:last-child {
+      margin-bottom: 0;
+    }
+    .back-content ol,
+    .back-content ul {
+      margin: 0 0 0.75rem 1.2rem;
+      padding-left: 1rem;
+    }
+    .back-content li {
+      margin: 0.2rem 0;
+    }
+    .back-content pre {
+      margin: 0 0 0.8rem 0;
+      padding: 0.6rem 0.75rem;
+      border-radius: 8px;
+      border: 1px solid #46516b;
+      background: #181f2f;
+      overflow-x: auto;
+      white-space: pre;
+    }
+    .back-content code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.9em;
+      background: #1b2436;
+      border-radius: 4px;
+      padding: 0.1rem 0.3rem;
+    }
+    .back-content pre code {
+      background: transparent;
+      border-radius: 0;
+      padding: 0;
+    }
+    .hint { font-size: 0.75rem; opacity: 0.55; margin-top: 1rem; text-align: center; }
+    .progress { font-size: 0.85rem; opacity: 0.7; }
+    .top-nav {
+      width: min(720px, 100%);
+      margin-bottom: 0.35rem;
+    }
+    .top-nav a {
+      color: #9aa3b5;
+      font-size: 0.85rem;
+      text-decoration: none;
+    }
+    .top-nav a:hover { color: #c5cad6; }
+  </style>
+</head>
+<body>
+  <div class="top-nav"><a href="../../index.html#juniper">← Chapter list</a></div>
+  <h1 id="title"></h1>
+  <div class="bar">
+    <span class="progress" id="progress"></span>
+    <div>
+      <button type="button" id="prev">Prev</button>
+      <button type="button" id="flip">Flip (Space)</button>
+      <button type="button" id="next">Next</button>
+    </div>
+  </div>
+  <div class="card-wrap" id="cardWrap">
+    <div class="card" id="card" tabindex="0">
+      <div class="face front" id="faceFront"></div>
+      <div class="face back" id="faceBack"></div>
+    </div>
+  </div>
+  <p class="hint">Click the card or press Space to flip. ← → for prev/next.</p>
+  <script type="application/json" id="deck-data">{"version": 1, "meta": {"deck_title": "junos-beginners-guide \u2014 Chapter 6", "track": "jncia", "pdf_path": "/home/ashley/vibes/pdf2flashcard/junos-beginners-guide.pdf", "chapter": 6, "pages": [231, 295], "chapter_detection": "toc", "model": "claude-sonnet-4-5-20250929", "created_at": "2026-04-20T13:57:04.856505+00:00", "key_topic_excerpt_count": 0, "card_count": 45, "figure_count": 20}, "cards": [{"front": "What are routing policies in Junos primarily used for?", "back": "Routing policies control routing information flow in and out of the routing table. They can accept, reject, or modify route attributes. Beyond routing, they also control features like load balancing, multicast, CoS, L3 VPN/MPLS, and more.", "tags": ["routing-policy", "overview"]}, {"front": "What are the two key concepts to remember about routing policies in the context of routing protocols?", "back": "1. Routing policies control the flow of routes to and from the routing table\u2014always from the point of view of the routing table, and they affect ROUTES.\n2. They can be used to accept, reject, or modify attributes for routes received from or sent to neighbors, depending on how the policies are applied.", "tags": ["routing-policy", "fundamentals"]}, {"front": "What is an import policy in Junos?", "back": "An import policy is applied to routes before they are installed in the routing table. It can reject routes that would otherwise be accepted, or modify route attributes (e.g., local preference) before installation, influencing route selection.", "tags": ["routing-policy", "import"]}, {"front": "What is an export policy in Junos?", "back": "An export policy is applied to routes already in the routing table before they are sent to neighbors. It determines which routes are advertised, can modify route attributes, and enables route redistribution between protocols.", "tags": ["routing-policy", "export"]}, {"front": "How do you determine whether a policy should be applied as import or export?", "back": "Always from the point of view of the routing table:\n- Import = INTO the routing table (from neighbors or protocols).\n- Export = FROM the routing table (to neighbors, protocols, or the forwarding table).", "tags": ["routing-policy", "import", "export"], "image": "figures/fig_014_p240.png"}, {"front": "Why is an export policy applied between the routing table and the forwarding table to enable load balancing?", "back": "By default, only one next hop per route is installed in the forwarding table. An export policy (e.g., with action load-balance per-packet) applied to the forwarding table installs all equal-cost next hops, enabling load balancing. It is export because routes are taken FROM the routing table and placed INTO the forwarding table.", "tags": ["routing-policy", "load-balancing", "export"], "image": "figures/fig_017_p239.png"}, {"front": "What are the building blocks of a routing policy?", "back": "A routing policy is a sequence of terms. Each term contains:\n- Zero or more from statements (matching criteria).\n- Zero or more then statements (actions).\nTerms are evaluated top to bottom until a match with a terminating action is found or the end of the policy is reached.", "tags": ["routing-policy", "terms"], "image": "figures/fig_005_p241.png"}, {"front": "How are terms within a policy evaluated?", "back": "Terms are evaluated sequentially, strictly top to bottom. The order of terms matters: the first term that matches with a terminating action stops processing. If no match is found, the default policy for the protocol is applied.", "tags": ["routing-policy", "terms", "evaluation"], "image": "figures/fig_004_p243.png"}, {"front": "How do you reorder terms in a Junos policy?", "back": "Use the insert command:\ninsert term <term-name> before <other-term>\ninsert term <term-name> after <other-term>\nTerms are added to the bottom by default; naming them with numbers does not provide automatic sequencing.", "tags": ["routing-policy", "CLI", "terms"]}, {"front": "What are common match criteria (from statements) in a routing policy?", "back": "- Prefix (route-filter, prefix-list, prefix-list-filter, route-filter-list)\n- Protocol or route source (OSPF, static, BGP, aggregate)\n- Protocol-specific attributes (OSPF area, AS path, MED, community, ISIS level, route type)\n- Interface\n- Next hop", "tags": ["routing-policy", "from", "match-criteria"]}, {"front": "When a term has multiple from statements, how are they combined?", "back": "- Multiple from statements of the same type (e.g., from protocol bgp; from protocol static) = logical OR.\n- Multiple from statements of different types (e.g., from protocol direct; from interface ge-0/0/0.0) = logical AND.\nAll criteria must match for the route to match the term.", "tags": ["routing-policy", "from", "logic"]}, {"front": "What are the four options for matching prefixes in Junos routing policies?", "back": "1. Prefix-list (reusable, exact match only when referenced with from prefix-list)\n2. Prefix-list-filter (reusable, supports exact, longer, orlonger)\n3. Route-filter (inline, not reusable, supports all match types: exact, longer, orlonger, upto, prefix-length-range, through, address-mask)\n4. Route-filter-list (reusable, supports all match types; introduced in Junos 16.1 on M/MX/T Series)", "tags": ["routing-policy", "prefix-matching"]}, {"front": "What does the route-filter match type \"exact\" mean?", "back": "The route must match the specified prefix in the first N bits AND have a subnet mask exactly equal to N.\nExample: 192.168.0.0/16 exact matches only 192.168.0.0/16.", "tags": ["routing-policy", "route-filter", "exact"]}, {"front": "What does the route-filter match type \"orlonger\" mean?", "back": "The route must match the specified prefix in the first N bits AND have a subnet mask of N bits or longer.\nExample: 192.168.0.0/16 orlonger matches 192.168.0.0/16, 192.168.1.0/24, 192.168.0.0/17, etc.", "tags": ["routing-policy", "route-filter", "orlonger"]}, {"front": "What does the route-filter match type \"longer\" mean?", "back": "The route must match the specified prefix in the first N bits AND have a subnet mask longer than N bits (the exact prefix does NOT match).\nExample: 192.168.0.0/16 longer matches 192.168.1.0/24, 192.168.0.0/17, but NOT 192.168.0.0/16.", "tags": ["routing-policy", "route-filter", "longer"]}, {"front": "What does the route-filter match type \"upto /X\" mean?", "back": "The route must match the specified prefix in the first N bits AND have a subnet mask between N and X (inclusive).\nExample: 192.168.0.0/16 upto /24 matches 192.168.0.0/16, 192.168.1.0/17, 192.168.100.0/24, but NOT 192.168.1.128/26.", "tags": ["routing-policy", "route-filter", "upto"]}, {"front": "What does the route-filter match type \"prefix-length-range /X-/Y\" mean?", "back": "The route must match the specified prefix in the first N bits AND have a subnet mask between X and Y (inclusive). The exact prefix (N) does NOT match unless it falls within the range.\nExample: 192.168.0.0/16 prefix-length-range /20-/24 matches 192.168.0.0/20, 192.168.64.0/22, 192.168.10.0/24, but NOT 192.168.0.0/16 or 192.168.1.128/26.", "tags": ["routing-policy", "route-filter", "prefix-length-range"]}, {"front": "What is the two-step process for evaluating whether a route matches a route-filter?", "back": "Step 1: Check that the first N bits of the route match the first N bits of the prefix in the filter (where N is the subnet mask of the filter). Find the longest match if multiple filters exist.\nStep 2: Compare the route's subnet mask with the filter's subnet mask according to the match type (exact, longer, orlonger, etc.).", "tags": ["routing-policy", "route-filter", "evaluation"]}, {"front": "When a term contains multiple route-filters, how does the router determine which one to use?", "back": "The router finds the longest match among all route-filters in the term (Step 1). Only the longest-matching route-filter is then evaluated for the subnet mask match type (Step 2). Other route-filters in the term are ignored for that route.", "tags": ["routing-policy", "route-filter", "longest-match"]}, {"front": "What is a prefix-list in Junos, and how is it referenced in a policy?", "back": "A prefix-list is a reusable list of IP prefixes configured under [edit policy-options prefix-list <name>]. It is referenced in a policy with:\nfrom prefix-list <name>\nWhen referenced this way, the match type is always EXACT. It can also be used in firewall filters.", "tags": ["routing-policy", "prefix-list"]}, {"front": "What is a prefix-list-filter, and what match types does it support?", "back": "A prefix-list-filter references a prefix-list but allows you to specify a match type:\nfrom prefix-list-filter <name> [exact | longer | orlonger]\nIt supports exact, longer, and orlonger (not upto, prefix-length-range, or through).", "tags": ["routing-policy", "prefix-list-filter"]}, {"front": "What are the three types of actions (then statements) in a routing policy?", "back": "1. Terminating actions: accept or reject (stop processing).\n2. Flow control actions: next term, next policy (skip to next term or policy).\n3. Modifying actions: change route attributes (e.g., local-preference, metric, community, AS-path).", "tags": ["routing-policy", "then", "actions"]}, {"front": "What are terminating actions, and what do they do?", "back": "Terminating actions are accept or reject. They stop policy processing:\n- accept: the route is installed in the routing table (import) or advertised (export).\n- reject: the route becomes hidden (import) or is not advertised (export).", "tags": ["routing-policy", "then", "terminating"]}, {"front": "What are flow control actions in a routing policy?", "back": "Flow control actions tell the router to skip the rest of the current term or policy:\n- next term: skip remaining actions in the current term and evaluate the next term.\n- next policy: skip the rest of the current policy and evaluate the next policy in the chain.", "tags": ["routing-policy", "then", "flow-control"]}, {"front": "What are modifying actions in a routing policy?", "back": "Modifying actions change route attributes (e.g., local-preference, metric, MED, AS-path, community, tag). They are not terminating: if no terminating action follows, processing continues to the next term or policy.", "tags": ["routing-policy", "then", "modifying"]}, {"front": "What happens if a route matches a term with no then statement, or only non-terminating actions?", "back": "Processing continues: the router evaluates the route against the next term in the policy. If no terminating action is found in any term, the default policy for the protocol is applied.", "tags": ["routing-policy", "then", "evaluation"]}, {"front": "What is a policy chain in Junos?", "back": "A policy chain is a sequence of multiple policies applied to a protocol. Policies are evaluated left to right, term by term, until a match with a terminating action is found. If no match is found, the protocol's default policy is applied last.", "tags": ["routing-policy", "policy-chain"], "image": "figures/fig_015_p277.png"}, {"front": "How do you apply multiple policies to a protocol in Junos?", "back": "Enter the import or export command multiple times:\nset import POLICY_1\nset import POLICY_2\nOr use square brackets:\nset import [ POLICY_1 POLICY_2 ]\nPolicies are evaluated in the order listed (left to right).", "tags": ["routing-policy", "policy-chain", "CLI"]}, {"front": "How do you reorder policies in a policy chain?", "back": "Use the insert command:\ninsert import POLICY_A before POLICY_B\ninsert import POLICY_A after POLICY_B\nPolicies added later are appended to the end by default.", "tags": ["routing-policy", "policy-chain", "CLI"]}, {"front": "What is the default BGP import policy?", "back": "Accept all valid BGP routes and import them into the routing table (inet.0 or other table depending on configuration). BGP validates routes (e.g., checks for loops in AS-path) before applying the default policy.", "tags": ["routing-policy", "default-policy", "BGP"]}, {"front": "What is the default BGP export policy?", "back": "Accept all active BGP routes in the routing table and advertise them to BGP neighbors. Routes present but not active (e.g., learned from OSPF and preferred over BGP) are NOT advertised by default. No route redistribution by default.", "tags": ["routing-policy", "default-policy", "BGP"]}, {"front": "What is the default OSPF import policy?", "back": "Accept all OSPF routes from SPF calculations (not from neighbors directly) and import them into the routing table. LSAs type 1 and 2 (intra-area topology) are not affected by import policies. Import policies can filter external routes (LSA type 5/7) or summary LSAs (type 3).", "tags": ["routing-policy", "default-policy", "OSPF"]}, {"front": "What is the default OSPF export policy?", "back": "Reject everything (no route redistribution by default). LSAs type 1 and 2 are still created and flooded for interfaces running OSPF (not affected by export policies). An export policy enables redistribution and creates LSAs type 5/7.", "tags": ["routing-policy", "default-policy", "OSPF"], "image": "figures/fig_010_p282.png"}, {"front": "What is the default IS-IS import policy?", "back": "Accept all IS-IS routes from SPF calculations and import them into the routing table. LSPs sent by neighbors are accepted and placed in the LSDB (not affected by import policies). Import policies (available from Junos 17.1) can filter routes from the LSDB into the routing table.", "tags": ["routing-policy", "default-policy", "IS-IS"]}, {"front": "What is the default IS-IS export policy?", "back": "Reject everything except direct routes for interfaces running IS-IS (which are accepted and advertised). No route redistribution by default. An export policy can control which prefixes are advertised (even for IS-IS interfaces) and enable redistribution (creating external routes with narrow metrics).", "tags": ["routing-policy", "default-policy", "IS-IS"], "image": "figures/fig_011_p282.png"}, {"front": "What is the default RIP import policy?", "back": "Accept RIP routes from explicitly configured neighbors and import them into the routing table.", "tags": ["routing-policy", "default-policy", "RIP"]}, {"front": "What is the default RIP export policy?", "back": "Reject everything. No RIP routes are generated or forwarded by default. No route redistribution by default.", "tags": ["routing-policy", "default-policy", "RIP"]}, {"front": "In the route redistribution example (R2 redistributing static routes into OSPF), why is the policy applied as an export policy under OSPF?", "back": "Because R2 is taking routes already in the routing table (static routes) and sending them to OSPF neighbors. Export = FROM the routing table. The policy is applied under [edit protocols ospf] with:\nset export <policy-name>", "tags": ["routing-policy", "route-redistribution", "OSPF", "export"], "image": "figures/fig_003_p283.png"}, {"front": "How do you verify that a route redistribution policy is working in OSPF?", "back": "On the advertising router:\nshow ospf database | match Extern\nOn the receiving router:\nshow ospf database | match Extern\nshow route protocol ospf\nCheck for external LSAs (type 5) in the database and the redistributed routes in the routing table with preference 150 (OSPF external default).", "tags": ["routing-policy", "route-redistribution", "OSPF", "verification"]}, {"front": "How do you enable per-flow load balancing in Junos?", "back": "Create a policy with action load-balance per-packet (the command name is legacy; actual behavior is per-flow):\nset policy-options policy-statement <name> then load-balance per-packet\nApply it as an export policy to the forwarding table:\nset routing-options forwarding-table export <name>", "tags": ["routing-policy", "load-balancing", "forwarding-table"]}, {"front": "After applying a load-balancing policy, how do you verify that multiple next hops are installed in the forwarding table?", "back": "Use:\nshow route forwarding-table destination <prefix>\nYou should see multiple next hops listed (Type ulst for unicast load-sharing table) instead of a single next hop (Type ucst).", "tags": ["routing-policy", "load-balancing", "verification"]}, {"front": "What CLI command shows BGP routes received from a neighbor before any import policy is applied?", "back": "show route receive-protocol bgp <neighbor-address>", "tags": ["routing-policy", "BGP", "verification"]}, {"front": "What CLI command shows BGP routes that will be advertised to a neighbor after the export policy is applied?", "back": "show route advertising-protocol bgp <neighbor-address>", "tags": ["routing-policy", "BGP", "verification"]}, {"front": "Where are routing policies configured in the Junos hierarchy?", "back": "Under [edit policy-options]:\nset policy-statement <policy-name> term <term-name> from <match>\nset policy-statement <policy-name> term <term-name> then <action>", "tags": ["routing-policy", "CLI", "configuration"]}, {"front": "How do you apply a routing policy to a protocol in Junos?", "back": "Under [edit protocols <protocol>]:\nset import <policy-name>\nor\nset export <policy-name>\nFor the forwarding table:\nset routing-options forwarding-table export <policy-name>", "tags": ["routing-policy", "CLI", "configuration"]}]}</script>
+  <script>
+(function () {
+  const el = document.getElementById("deck-data");
+  const deck = JSON.parse(el.textContent);
+  const cards = deck.cards || [];
+  const meta = deck.meta || {};
+  document.getElementById("title").textContent = meta.deck_title || "Flashcards";
+  let i = 0;
+  let flipped = false;
+  const cardWrap = document.getElementById("cardWrap");
+  const card = document.getElementById("card");
+  const faceFront = document.getElementById("faceFront");
+  const faceBack = document.getElementById("faceBack");
+  const progress = document.getElementById("progress");
+
+  function escapeHtml(value) {
+    return String(value)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function renderInline(value) {
+    return escapeHtml(value).replace(/`([^`]+)`/g, "<code>$1</code>");
+  }
+
+  function isCommandLine(line) {
+    const trimmed = line.trim();
+    if (!trimmed) return false;
+    if (/^[#$>]/.test(trimmed)) return true;
+    const keywords = [
+      "show ", "configure", "conf t", "ip ", "ipv6 ", "interface ", "router ",
+      "switchport ", "no ", "vrf ", "vlan ", "spanning-tree ", "line vty ",
+      "hostname ", "enable", "copy ", "write ", "ping ", "traceroute "
+    ];
+    const lower = trimmed.toLowerCase();
+    return keywords.some((k) => lower.startsWith(k));
+  }
+
+  function normalizeInlineListMarkersInText(text) {
+    const raw = String(text || "").replace(/\r\n/g, "\n");
+    const lines = raw.split("\n");
+    const out = [];
+    let inFence = false;
+    for (const line of lines) {
+      if (/^\s*```/.test(line)) {
+        inFence = !inFence;
+        out.push(line);
+        continue;
+      }
+      if (inFence) {
+        out.push(line);
+        continue;
+      }
+      const t = line.trim();
+      if (/^\d+\.\s+/.test(t)) {
+        const parts = line.replace(/\s+(?=\d+\.\s+)/g, "\n").split("\n");
+        for (let j = 0; j < parts.length; j++) out.push(parts[j]);
+      } else if (/^[-*]\s+/.test(t)) {
+        const parts = line.replace(/\s+(?=[-*]\s+)/g, "\n").split("\n");
+        for (let j = 0; j < parts.length; j++) out.push(parts[j]);
+      } else {
+        out.push(line);
+      }
+    }
+    return out.join("\n");
+  }
+
+  function renderTextAsHtml(text) {
+    const source = normalizeInlineListMarkersInText(String(text || "")).trim();
+    if (!source) return "<p></p>";
+
+    const lines = source.split("\n");
+    const blocks = [];
+    let i = 0;
+
+    function skipBlank() {
+      while (i < lines.length && !lines[i].trim()) i += 1;
+    }
+
+    while (i < lines.length) {
+      skipBlank();
+      if (i >= lines.length) break;
+
+      if (/^\s*```/.test(lines[i])) {
+        i += 1;
+        const code = [];
+        while (i < lines.length && !/^\s*```/.test(lines[i])) {
+          code.push(lines[i]);
+          i += 1;
+        }
+        if (i < lines.length) i += 1;
+        blocks.push("<pre><code>" + escapeHtml(code.join("\n")) + "</code></pre>");
+        continue;
+      }
+
+      if (/^\s*\d+\.\s+/.test(lines[i])) {
+        const items = [];
+        while (i < lines.length && /^\s*\d+\.\s+/.test(lines[i])) {
+          items.push(lines[i].replace(/^\s*\d+\.\s+/, ""));
+          i += 1;
+        }
+        blocks.push("<ol>" + items.map((x) => "<li>" + renderInline(x.trim()) + "</li>").join("") + "</ol>");
+        continue;
+      }
+
+      if (/^\s*[-*]\s+/.test(lines[i])) {
+        const items = [];
+        while (i < lines.length && /^\s*[-*]\s+/.test(lines[i])) {
+          items.push(lines[i].replace(/^\s*[-*]\s+/, ""));
+          i += 1;
+        }
+        blocks.push("<ul>" + items.map((x) => "<li>" + renderInline(x.trim()) + "</li>").join("") + "</ul>");
+        continue;
+      }
+
+      const paragraphLines = [];
+      while (i < lines.length && lines[i].trim() && !/^\s*```/.test(lines[i]) && !/^\s*\d+\.\s+/.test(lines[i]) && !/^\s*[-*]\s+/.test(lines[i])) {
+        paragraphLines.push(lines[i]);
+        i += 1;
+      }
+      const meaningful = paragraphLines.map((x) => x.trim()).filter(Boolean);
+      if (!meaningful.length) {
+        continue;
+      }
+      if (meaningful.length >= 2 && meaningful.every(isCommandLine)) {
+        blocks.push("<pre><code>" + escapeHtml(meaningful.join("\n")) + "</code></pre>");
+      } else {
+        blocks.push("<p>" + renderInline(meaningful.join(" ")) + "</p>");
+      }
+    }
+
+    return blocks.join("");
+  }
+
+  function renderBackContent(text, image) {
+    const body = renderTextAsHtml(text);
+    if (image && isSafeDeckImage(image)) {
+      const fig =
+        '<div class="back-figure"><img src="' +
+        escapeHtml(image) +
+        '" alt="" loading="lazy"></div>';
+      return (
+        "<div class='back-content has-figure'>" +
+        fig +
+        "<div class='back-text'>" +
+        body +
+        "</div></div>"
+      );
+    }
+    return "<div class='back-content'>" + body + "</div>";
+  }
+
+  function isSafeDeckImage(src) {
+    return typeof src === "string" && /^figures\/fig_\d{3}_p\d+\.png$/.test(src);
+  }
+
+  function render() {
+    if (!cards.length) {
+      faceFront.textContent = "No cards.";
+      faceBack.textContent = "";
+      progress.textContent = "";
+      cardWrap.classList.remove("has-figure");
+      return;
+    }
+    const c = cards[i];
+    const hasFig = !!(c.image && isSafeDeckImage(c.image));
+    if (hasFig) {
+      cardWrap.classList.add("has-figure");
+    } else {
+      cardWrap.classList.remove("has-figure");
+    }
+    faceFront.textContent = c.front;
+    faceBack.innerHTML = renderBackContent(c.back, c.image);
+    progress.textContent = (i + 1) + " / " + cards.length;
+    flipped = false;
+    card.classList.remove("flipped");
+  }
+
+  function flip() {
+    if (!cards.length) return;
+    flipped = !flipped;
+    card.classList.toggle("flipped", flipped);
+    if (flipped) {
+      const bc = faceBack.querySelector(".back-content");
+      if (bc) bc.scrollTop = 0;
+    }
+  }
+
+  function prev() {
+    if (i > 0) { i--; render(); }
+  }
+  function next() {
+    if (i < cards.length - 1) { i++; render(); }
+  }
+
+  document.getElementById("flip").addEventListener("click", flip);
+  document.getElementById("prev").addEventListener("click", prev);
+  document.getElementById("next").addEventListener("click", next);
+  card.addEventListener("click", flip);
+  document.addEventListener("keydown", function (e) {
+    if (e.code === "Space") { e.preventDefault(); flip(); }
+    else if (e.code === "ArrowLeft") prev();
+    else if (e.code === "ArrowRight") next();
+  });
+  render();
+  card.focus();
+})();
+  </script>
+</body>
+</html>
